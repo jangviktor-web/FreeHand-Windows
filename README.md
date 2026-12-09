@@ -98,9 +98,19 @@ The interface supports Chinese. Pick **简体中文** at first launch or switch 
 
 ## Build from source
 
-See [Freehand-0.1.4-Windows-构建说明.md](Freehand-0.1.4-Windows-构建说明.md). The complete Windows adaptation is a 6-file patch (+73 / −13) at [freehand-windows-014.patch](freehand-windows-014.patch).
+See [Freehand-0.1.4-Windows-构建说明.md](Freehand-0.1.4-Windows-构建说明.md). The complete Windows adaptation is a 6-file patch at [freehand-windows.patch](freehand-windows.patch).
 
-In short: the CLI is built with Windows CPython 3.12.10 inside Wine via PyInstaller `--onedir`; the desktop shell is built with `electron-builder --win nsis zip --x64`. Two Wine-specific gotchas are documented in the build notes (PyInstaller file redirection throws `Invalid handle` — use a pipe; electron-builder needs a 64-bit wine wrapper for the NSIS uninstaller).
+The [automated workflow](.github/workflows/build-windows.yml) builds natively on GitHub's `windows-latest` runner — no Wine needed: the CLI via PyInstaller `--onedir`, the desktop shell via `electron-builder --win nsis zip --x64`. To reproduce locally, run `python scripts/apply_windows_patch.py upstream` then `powershell -File scripts/build-windows.ps1 -Source upstream -Out dist`.
+
+## Automatic updates
+
+Windows builds stay in sync with upstream automatically:
+
+- [`upstream/`](upstream/) is a pristine mirror of microsoft/FreeHand `main`; the exact commit is in [`.upstream-commit`](upstream/.upstream-commit).
+- A scheduled GitHub Actions workflow polls upstream every 6 hours. When a new commit appears it syncs the source, applies the [idempotent Windows patch](scripts/apply_windows_patch.py), rebuilds on `windows-latest`, and publishes/updates the [GitHub Release](https://github.com/jangviktor-web/FreeHand-Windows/releases).
+- You can also trigger it manually via **Actions → Auto-build Windows client → Run workflow** (optionally force a rebuild).
+
+The patch is anchor-based rather than line-number-based, so routine upstream edits do not break it; if an anchor ever moves, the workflow fails loudly with a clear message instead of silently producing a bad build.
 
 ## Disclaimer
 

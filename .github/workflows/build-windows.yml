@@ -1,0 +1,170 @@
+name: Auto-build Windows client
+
+# Keeps the Windows x64 build in sync with microsoft/FreeHand:
+#   1. On a schedule (or manually), check the upstream main branch for new commits.
+#   2. If the upstream commit changed, sync the source into `upstream/` on main.
+#   3. Apply the Windows port patch, build natively on windows-latest, publish a Release.
+# GitHub Actions cannot be triggered by another repo's push directly, so we poll.
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'        # every 6 hours
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force rebuild even if upstream has not changed'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-build-windows
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: microsoft/FreeHand
+  SYNC_FILE: upstream/.upstream-commit
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Detect whether upstream advanced and sync the source tree into this repo.
+  # ---------------------------------------------------------------------------
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.decide.outputs.changed }}
+      upstream_sha: ${{ steps.fetch.outputs.sha }}
+      version: ${{ steps.fetch.outputs.version }}
+      tag: ${{ steps.decide.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch upstream HEAD and version
+        id: fetch
+        run: |
+          set -euo pipefail
+          SHA=$(git ls-remote "https://github.com/$UPSTREAM_REPO.git" refs/heads/main | awk '{print $1}')
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Upstream HEAD: $SHA"
+          # Fetch just the version file to decide the release tag.
+          VER=$(curl -fsSL "https://raw.githubusercontent.com/$UPSTREAM_REPO/$SHA/src/freehand/__init__.py" \
+                | sed -n 's/^__version__ = "\([^"]*\)".*/\1/p' | head -1)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "Upstream version: $VER"
+
+      - name: Decide whether to rebuild
+        id: decide
+        run: |
+          set -euo pipefail
+          NEW="${{ steps.fetch.outputs.sha }}"
+          VER="${{ steps.fetch.outputs.version }}"
+          OLD=""
+          [ -f "$SYNC_FILE" ] && OLD=$(tr -d '[:space:]' < "$SYNC_FILE")
+          echo "Recorded: $OLD"
+          echo "Upstream: $NEW"
+          if [ "$NEW" != "$OLD" ] || [ "${{ inputs.force }}" = "true" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Sync upstream source into this repo
+        if: steps.decide.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          SHA="${{ steps.fetch.outputs.sha }}"
+          rm -rf /tmp/upstream-src
+          git clone --depth 1 "https://github.com/$UPSTREAM_REPO.git" /tmp/upstream-src
+          git -C /tmp/upstream-src checkout -q "$SHA"
+          rm -rf /tmp/upstream-src/.git
+          # Replace the tracked source mirror.
+          rm -rf upstream
+          mkdir -p upstream
+          cp -a /tmp/upstream-src/. upstream/
+          echo "$SHA" > "$SYNC_FILE"
+
+      - name: Commit synced source
+        if: steps.decide.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A upstream
+          if git diff --cached --quiet; then
+            echo 'No source changes to commit.'
+          else
+            git commit -m "chore: sync upstream @ ${{ steps.fetch.outputs.sha }}"
+            git push
+          fi
+
+  # ---------------------------------------------------------------------------
+  # 2. Build natively on Windows and publish the Release assets.
+  # ---------------------------------------------------------------------------
+  build:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Fetch the exact upstream commit ourselves instead of relying on the
+      # `upstream/` dir from checkout — the sync job pushes mid-run, so the
+      # checkout ref can be one commit stale. This is deterministic.
+      - name: Fetch upstream source at recorded SHA
+        shell: bash
+        env:
+          SHA: ${{ needs.sync.outputs.upstream_sha }}
+        run: |
+          set -euo pipefail
+          rm -rf upstream
+          git clone --depth 1 https://github.com/microsoft/FreeHand.git upstream
+          git -C upstream checkout -q "$SHA"
+          rm -rf upstream/.git
+          echo "Building upstream @ $SHA"
+
+      - name: Apply Windows port patch
+        run: python scripts/apply_windows_patch.py upstream
+
+      - name: Build CLI and desktop installers
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Source upstream -Out dist
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.sync.outputs.tag }}
+          VERSION: ${{ needs.sync.outputs.version }}
+          SHA: ${{ needs.sync.outputs.upstream_sha }}
+        run: |
+          $tag = $env:TAG
+          $notes = @"
+          Unofficial Windows x64 build of microsoft/FreeHand v$($env:VERSION) (upstream commit $($env:SHA)).
+
+          - Freehand-$($env:VERSION)-win-x64.exe — NSIS installer (unsigned)
+          - Freehand-$($env:VERSION)-win-x64.zip — portable build
+          - Freehand-CLI-$($env:VERSION)-win-x64.zip — standalone CLI
+
+          See SHA256SUMS.txt for checksums. Requires Git for Windows for the agent's bash tool.
+          "@
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag dist\*.exe dist\*.zip dist\SHA256SUMS.txt --clobber
+          } else {
+            gh release create $tag --title "Freehand $($env:VERSION) — Windows x64 (unofficial)" `
+              --notes $notes --prerelease dist\*.exe dist\*.zip dist\SHA256SUMS.txt
+          }

@@ -98,9 +98,19 @@ cd your\project
 
 ## 从源码构建
 
-见 [Freehand-0.1.4-Windows-构建说明.md](Freehand-0.1.4-Windows-构建说明.md)。全部 Windows 适配改动为 6 个文件（+73 / −13），见 [freehand-windows-014.patch](freehand-windows-014.patch)。
+见 [Freehand-0.1.4-Windows-构建说明.md](Freehand-0.1.4-Windows-构建说明.md)。全部 Windows 适配改动见 [freehand-windows.patch](freehand-windows.patch)。
 
-简述：CLI 在 Wine 中用 Windows CPython 3.12.10 经 PyInstaller `--onedir` 打包；桌面外壳用 `electron-builder --win nsis zip --x64` 构建。构建说明里记录了两个 Wine 特有的坑（PyInstaller 输出重定向到文件会报 `Invalid handle`，需用管道；electron-builder 调 wine 生成 NSIS 卸载程序需要 64 位 wine wrapper）。
+[自动化工作流](.github/workflows/build-windows.yml) 在 GitHub 的 `windows-latest` 上**原生编译**，无需 Wine：CLI 用 PyInstaller `--onedir`，桌面外壳用 `electron-builder --win nsis zip --x64`。本地复现：先运行 `python scripts/apply_windows_patch.py upstream`，再运行 `powershell -File scripts/build-windows.ps1 -Source upstream -Out dist`。
+
+## 自动更新
+
+Windows 构建会与上游自动保持同步：
+
+- [`upstream/`](upstream/) 是 microsoft/FreeHand `main` 分支的纯净镜像，精确 commit 记录在 [`.upstream-commit`](upstream/.upstream-commit)。
+- 定时 GitHub Actions 工作流每 6 小时轮询上游。检测到新 commit 后，同步源码、应用[幂等 Windows 补丁](scripts/apply_windows_patch.py)、在 `windows-latest` 上重新编译，并发布/更新 [GitHub Release](https://github.com/jangviktor-web/FreeHand-Windows/releases)。
+- 也可手动触发：**Actions → Auto-build Windows client → Run workflow**（可勾选强制重建）。
+
+补丁基于字符串锚点而非行号，上游常规改动不会使其失效；万一锚点变化，工作流会明确报错，而不是静默产出坏包。
 
 ## 免责声明
 
