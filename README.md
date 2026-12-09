@@ -15,11 +15,11 @@
 <p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
 <p align="center"><sub>This is an unofficial Windows port of [microsoft/FreeHand](https://github.com/microsoft/FreeHand), written in the style of the upstream README.</sub></p>
 
-# Freehand for Windows
+# Freehand for Windows x64 — Unofficial Native Port of microsoft/FreeHand
 
 > 🪟 **Unofficial Windows x64 port.** Upstream officially supports only macOS and Linux and hard-blocks `win32`. This repo applies a minimal patch set and builds natively to produce a working Windows client. Not affiliated with or endorsed by Microsoft.
 
-**An agent harness that leaves the decisions to the model.**
+**An agent harness that leaves the decisions to the model.** Freehand for Windows is an unofficial native Windows x64 port of [microsoft/FreeHand](https://github.com/microsoft/FreeHand) — a `freehand.exe` CLI and Electron desktop app for AI coding agents. It ships one `bash` tool, MCP and ACP session support, a Simplified Chinese interface, and works with DeepSeek, Claude, OpenAI and other frontier models.
 
 Freehand gives a frontier model three things: a runtime description of about 200 words, one `bash` tool, and control over its own context. Against Codex, Claude Code, Gemini CLI, OpenCode, Pi and DeepSeek Harness, on five benchmarks with three model families, it scored highest and cost least in every setting we ran, and was fastest on average ([results](#results), from upstream).
 

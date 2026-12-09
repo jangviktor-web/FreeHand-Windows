@@ -15,11 +15,11 @@
 <p align="center"><a href="README.md">English</a> · <b>简体中文</b></p>
 <p align="center"><sub>本仓库是 [microsoft/FreeHand](https://github.com/microsoft/FreeHand) 的非官方 Windows 移植；本文模仿上游中文 README 改写。</sub></p>
 
-# Freehand for Windows
+# Freehand for Windows x64 — microsoft/FreeHand 非官方原生移植版
 
 > 🪟 **非官方 Windows x64 移植**：上游官方仅支持 macOS / Linux，并对 `win32` 硬拦截。本仓库用最小改动补丁 + 原生编译，产出可运行的 Windows 客户端。与 Microsoft 无关联，也未获其背书。
 
-**一个把决定权交给模型的智能体运行框架（agent harness）。**
+**一个把决定权交给模型的智能体运行框架（agent harness）。** Freehand for Windows 是 [microsoft/FreeHand](https://github.com/microsoft/FreeHand) 的非官方 Windows x64 原生移植版，提供 `freehand.exe` 命令行与 Electron 桌面应用，面向 AI 编程智能体。内置单个 `bash` 工具、MCP 与 ACP 会话支持、**简体中文界面**，兼容 DeepSeek、Claude、OpenAI 等前沿模型。
 
 Freehand 只给前沿模型三样东西：一段约 200 词的运行环境说明、一个 `bash` 工具，并让它自己管理上下文。我们在
 5 个基准、3 个模型家族上把它与 Codex、Claude Code、Gemini CLI、OpenCode、Pi 和 DeepSeek Harness 做了对比，在全部设置中
