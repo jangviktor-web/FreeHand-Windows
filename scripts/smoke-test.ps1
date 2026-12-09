@@ -95,12 +95,21 @@ try {
     }
     Write-Host '    help OK: subcommands registered'
 
-    # 3. doctor — offline self-check, no API key required. This is the command
-    #    that surfaced both 0.1.5 Windows bugs (os.getuid + cp1252 encoding).
-    Invoke-Smoke -Label 'doctor' -CliArgs @('doctor') -MustSucceed | Out-Null
+    # 3. doctor — offline self-check. This is the command that surfaced both
+    #    0.1.5 Windows bugs (os.getuid + cp1252 encoding), so a traceback here
+    #    is a hard fail. BUT doctor legitimately exits 1 on a fresh CI runner
+    #    when credentials are not configured ("run freehand login") — that is a
+    #    normal diagnostic result, not a crash. So do NOT require exit code 0;
+    #    require that it actually reached its checks (traceback check above).
+    $doctorOut = Invoke-Smoke -Label 'doctor' -CliArgs @('doctor')
+    if ($doctorOut -notmatch 'git') {
+        throw "Smoke test failed: doctor produced no diagnostic output`n$doctorOut"
+    }
+    Write-Host '    doctor OK: ran its checks (non-zero exit from missing credentials is expected)'
 
-    # 4. status — another offline command that exercises home-dir / config code.
-    Invoke-Smoke -Label 'status' -CliArgs @('status') -MustSucceed | Out-Null
+    # 4. status — likewise reads config/home-dir and may exit non-zero with no
+    #    credentials; only a Python traceback means something is broken.
+    Invoke-Smoke -Label 'status' -CliArgs @('status') | Out-Null
 
     Write-Host 'SMOKE TEST PASSED: CLI runs on native Windows with no runtime crash.' -ForegroundColor Green
 }
