@@ -100,7 +100,19 @@ cd your\project
 
 ### 简体中文界面
 
-首次启动时选择**简体中文**，或在设置中切换语言。功能与英文版完全一致。
+首次启动时选择**简体中文**，或在设置中切换语言。功能与英文版完全一致。以下是 Windows 版的真实中文界面截图：
+
+<p align="center">
+  <img src="docs/assets/zh-ui-chat.png" width="900" alt="Freehand Windows 中文主界面：新建会话、DeepSeek Hy4 模型选择与对话输入框。">
+</p>
+
+<p align="center">
+  <img src="docs/assets/zh-ui-settings-general.png" width="900" alt="Freehand Windows 中文设置 - 通用：进度汇报、下一问建议、打开文件方式与通知。">
+</p>
+
+<p align="center">
+  <img src="docs/assets/zh-ui-settings-about.png" width="900" alt="Freehand Windows 中文设置 - 关于：Freehand 0.1.4、文件位置与本机服务状态。">
+</p>
 
 ## 功能截图
 

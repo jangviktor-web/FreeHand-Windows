@@ -98,7 +98,19 @@ Sign in from the app, or with `freehand.exe login`. More in the [upstream deskto
 
 ### Chinese interface
 
-Pick **简体中文** at first launch, or switch it in settings. Functionality is identical to the English interface.
+Pick **简体中文** at first launch, or switch it in settings. Functionality is identical to the English interface. Real screenshots from the Windows build:
+
+<p align="center">
+  <img src="docs/assets/zh-ui-chat.png" width="900" alt="Freehand Windows Chinese UI: new conversation, DeepSeek Hy4 model picker and the prompt box.">
+</p>
+
+<p align="center">
+  <img src="docs/assets/zh-ui-settings-general.png" width="900" alt="Freehand Windows Chinese settings - General: progress updates, next-question suggestions, editor and notifications.">
+</p>
+
+<p align="center">
+  <img src="docs/assets/zh-ui-settings-about.png" width="900" alt="Freehand Windows Chinese settings - About: Freehand 0.1.4, file locations and local service status.">
+</p>
 
 ## Screenshots
 
