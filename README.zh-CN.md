@@ -118,9 +118,9 @@ cd your\project
 
 **演示视频** —— 42 秒 Windows 真机演示：简体中文界面、DeepSeek Hy4 模型，以及一次真实的 `bash` 工具调用（生成 200 行日志文件）。
 
-<video src="https://raw.githubusercontent.com/jangviktor-web/FreeHand-Windows/main/docs/assets/demo.mp4" controls width="900"></video>
+![Freehand 0.1.4 Windows 演示](docs/assets/demo.gif)
 
-[下载演示视频（MP4，6.5 MB）](docs/assets/demo.mp4)
+[下载原始 MP4（6.5 MB）](docs/assets/demo.mp4)
 
 **Web 界面** —— Windows 原生运行内置 CLI 的 `freehand web`：
 

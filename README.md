@@ -116,9 +116,9 @@ Pick **简体中文** at first launch, or switch it in settings. Functionality i
 
 **Demo video** — 42-second walkthrough of Freehand on Windows: Chinese UI, DeepSeek Hy4, and a real `bash` tool call that writes a log file.
 
-<video src="https://raw.githubusercontent.com/jangviktor-web/FreeHand-Windows/main/docs/assets/demo.mp4" controls width="900"></video>
+![Freehand 0.1.4 Windows demo](docs/assets/demo.gif)
 
-[Download the demo (MP4, 6.5 MB)](docs/assets/demo.mp4)
+[Download the original MP4 (6.5 MB)](docs/assets/demo.mp4)
 
 **Web interface** — running natively on Windows from the bundled CLI (`freehand web`):
 
