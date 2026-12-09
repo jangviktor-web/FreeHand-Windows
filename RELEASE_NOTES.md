@@ -8,9 +8,9 @@
 
 | 文件 | 说明 | 大小 | SHA-256 |
 |---|---|---|---|
-| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS 安装包 | 140 MiB | `51a45d6fbceaa144517a9d3ed9ed5b74a1d1b36d111b3daaac4ed0ded0fbab34` |
-| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | 便携版，解压即用 | 174 MiB | `7e4a3831c75cfa49b73d02bb79f6d8b386e989e636e71ab3c40fc2ee947ee8e2` |
-| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | 独立命令行版 | 26 MiB | `3afe0c367599b15f27693de763c78ae2a6253aa305fd3c9e60fc1c414398ce07` |
+| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS 安装包 | 140 MiB | `1283b0755bd8120c1b1c3197c70ca568205f0120459d59984eeb2893cabac728` |
+| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | 便携版，解压即用 | 174 MiB | `a826ce2d01bc7151aa5d6318496f55933eed35a45af7a0fe0e29a8bccc453db1` |
+| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | 独立命令行版 | 26 MiB | `fe22655cc1b4923ad415c6dd92feb0e49eca670eae2bbf0de35e82ccaac534eb` |
 | [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/SHA256SUMS.txt) | 校验清单 | 286 B | — |
 
 ### v0.1.5 主要变化
@@ -40,7 +40,7 @@
 
 ```powershell
 Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
-# 期望: 7e4a3831c75cfa49b73d02bb79f6d8b386e989e636e71ab3c40fc2ee947ee8e2
+# 期望: a826ce2d01bc7151aa5d6318496f55933eed35a45af7a0fe0e29a8bccc453db1
 ```
 
 ### 已知限制
@@ -52,7 +52,7 @@ Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
 
 ### 自动构建
 
-本仓库的 GitHub Actions 每 6 小时轮询上游，发现新 commit 会自动同步源码、在 `windows-latest` 重新构建并刷新本 Release 的资产。
+本仓库的 GitHub Actions 每 6 小时轮询上游，发现新 commit 会自动同步源码、在 `windows-latest` 重新构建并刷新本 Release 的资产。发布前会对打包后的 CLI 运行冒烟测试（`--version`、`--help`、`doctor`、`status`），一旦出现 Python traceback 即中止发布，避免坏包上线。
 
 ### 相关链接
 
@@ -76,9 +76,9 @@ A native **Windows x64** build compiled from [microsoft/FreeHand](https://github
 
 | File | Description | Size | SHA-256 |
 |---|---|---|---|
-| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS installer | 140 MiB | `51a45d6fbceaa144517a9d3ed9ed5b74a1d1b36d111b3daaac4ed0ded0fbab34` |
-| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | Portable build, unzip and run | 174 MiB | `7e4a3831c75cfa49b73d02bb79f6d8b386e989e636e71ab3c40fc2ee947ee8e2` |
-| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | Standalone CLI only | 26 MiB | `3afe0c367599b15f27693de763c78ae2a6253aa305fd3c9e60fc1c414398ce07` |
+| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS installer | 140 MiB | `1283b0755bd8120c1b1c3197c70ca568205f0120459d59984eeb2893cabac728` |
+| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | Portable build, unzip and run | 174 MiB | `a826ce2d01bc7151aa5d6318496f55933eed35a45af7a0fe0e29a8bccc453db1` |
+| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | Standalone CLI only | 26 MiB | `fe22655cc1b4923ad415c6dd92feb0e49eca670eae2bbf0de35e82ccaac534eb` |
 | [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/SHA256SUMS.txt) | Checksum manifest | 286 B | — |
 
 ### What's new in v0.1.5
@@ -108,7 +108,7 @@ A minimal adaptation: 6 files (+73 / −13), applied by the idempotent `scripts/
 
 ```powershell
 Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
-# expected: 7e4a3831c75cfa49b73d02bb79f6d8b386e989e636e71ab3c40fc2ee947ee8e2
+# expected: a826ce2d01bc7151aa5d6318496f55933eed35a45af7a0fe0e29a8bccc453db1
 ```
 
 ### Known limitations
@@ -120,7 +120,7 @@ Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
 
 ### Automatic builds
 
-GitHub Actions polls upstream every 6 hours. When a new commit appears, it syncs the source, rebuilds on `windows-latest`, and refreshes this Release's assets.
+GitHub Actions polls upstream every 6 hours. When a new commit appears, it syncs the source, rebuilds on `windows-latest`, and refreshes this Release's assets. Before publishing, the packaged CLI is smoke-tested on native Windows (`--version`, `--help`, `doctor`, `status`); any Python traceback aborts the release so a broken build never ships.
 
 ### Related links
 
