@@ -1,56 +1,111 @@
-# Freehand for Windows（非官方移植）
+<p align="center">
+  <img src="docs/assets/freehand-web.png" alt="Freehand. Give the model a freehand!" width="720">
+</p>
 
-基于 [microsoft/FreeHand](https://github.com/microsoft/FreeHand) 源码编译的 **Windows x64 客户端**。
+<p align="center">
+  <a href="https://github.com/jangviktor-web/FreeHand-Windows/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.4-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="https://github.com/microsoft/FreeHand"><img alt="Upstream" src="https://img.shields.io/badge/upstream-microsoft%2FFreeHand-0E9FD8?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="https://github.com/jangviktor-web/FreeHand-Windows/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="https://github.com/jangviktor-web/FreeHand-Windows"><img alt="Platform: Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white&labelColor=0B0B0C"></a>
+  <a href="README.zh-CN.md"><img alt="简体中文" src="https://img.shields.io/badge/简体中文-支持-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
+</p>
 
-> 上游官方仅支持 macOS / Linux，源码对 `win32` 硬拦截（提示用 WSL2）。本项目是**最小改动的非官方 Windows 移植**，不是官方发布版，也不隶属于 Microsoft。
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
 
-## 当前版本
+# Freehand for Windows (unofficial)
 
-**v0.1.4 Preview** — 基于上游 commit `114545c`（2026-12-08，安全更新 + ACP 功能版）。
+> 🪟 **Unofficial Windows x64 port** of [microsoft/FreeHand](https://github.com/microsoft/FreeHand). Upstream officially supports only macOS and Linux and hard-blocks `win32` in its source. This repo applies a minimal patch set and cross-compiles the CLI with Wine to produce native Windows binaries. Not affiliated with or endorsed by Microsoft.
 
-## 下载
+**An agent harness that leaves the decisions to the model.**
 
-大文件（>100 MB）放在 [Releases](https://github.com/jangviktor-web/FreeHand-Windows/releases) 页面，源码改动以补丁形式放在本仓库。
+Freehand gives a frontier model a runtime description of about 200 words, one `bash` tool, and control over its own context. This build brings the same experience to Windows: a native `freehand.exe` CLI and an Electron desktop app, with a **Chinese-language interface**.
 
-| 文件 | 大小 | 说明 |
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [中文说明](README.zh-CN.md) · [Upstream docs](https://github.com/microsoft/FreeHand#readme) · [Releases](https://github.com/jangviktor-web/FreeHand-Windows/releases)
+
+> ⚠️ **Alpha. Freehand has no sandbox:** the model's commands run with your permissions and nothing asks first. Use a container or VM for code you do not trust, and read the [upstream security model](https://github.com/microsoft/FreeHand/blob/main/docs/security.md). Windows builds here are **unsigned** — SmartScreen will prompt; choose *More info → Run anyway*.
+
+## Screenshots
+
+**Web interface** — running natively on Windows from the bundled CLI (`freehand web`):
+
+<p align="center">
+  <img src="docs/assets/freehand-web.png" width="900" alt="Freehand web interface on Windows: a dark workspace with a conversation sidebar, project list, service picker (ChatGPT, OpenAI, Anthropic, More services), and a prompt box.">
+  <br>
+  <sub>The Windows build serving the web UI locally; open the one-time URL printed in the terminal.</sub>
+</p>
+
+**Command line** — `freehand.exe --help` in PowerShell:
+
+<p align="center">
+  <img src="docs/assets/freehand-cli.png" width="900" alt="PowerShell window showing freehand.exe --help with subcommands: login, logout, status, models, sessions, trace, skills, mcp, acp, web, stats, doctor, gc, update, check.">
+  <br>
+  <sub>The native PE32+ x64 CLI. All upstream subcommands are available.</sub>
+</p>
+
+## News
+
+- **[2026.12]** Built **v0.1.4 Preview** from upstream commit `114545c` — security update + ACP sessions.
+- **[2026.12]** Added native Windows x64 builds (NSIS installer, portable zip, standalone CLI).
+
+## Install
+
+Download from [GitHub Releases](https://github.com/jangviktor-web/FreeHand-Windows/releases). No administrator rights required; everything is portable.
+
+| File | Size | Description |
 |---|---|---|
-| `Freehand-0.1.4-win-x64.exe` | 139 MB | NSIS 安装包，装到 `%LOCALAPPDATA%\Programs\Freehand`，免管理员，带卸载程序 |
-| `Freehand-0.1.4-win-x64.zip` | 173 MB | 便携版，解压即用 |
-| `Freehand-CLI-0.1.4-win-x64.zip` | 26 MB | 纯命令行 `freehand.exe` |
-| `freehand-windows-014.patch` | 7 KB | 全部 Windows 适配源码改动 |
+| `Freehand-0.1.4-win-x64.exe` | 139 MB | NSIS installer → `%LOCALAPPDATA%\Programs\Freehand`, with uninstaller |
+| `Freehand-0.1.4-win-x64.zip` | 173 MB | Portable build — unzip and run `Freehand.exe` |
+| `Freehand-CLI-0.1.4-win-x64.zip` | 26 MB | CLI only — `freehand.exe` + `_internal\` |
 
-校验和见 [SHA256SUMS.txt](SHA256SUMS.txt)。Windows 下校验：
-
-```powershell
-Get-FileHash .\Freehand-0.1.4-win-x64.exe -Algorithm SHA256
-```
-
-## 快速开始（便携版）
-
-1. 解压 `Freehand-0.1.4-win-x64.zip` 到任意目录，双击 `Freehand.exe`。
-2. 确认 `where bash` 能找到 Git Bash（装 [Git for Windows](https://git-scm.com/download/win)），否则能聊天、不能执行命令。
-3. SmartScreen 提示时点「更多信息 → 仍要运行」（包未签名）。
-
-CLI 版解压得到 `freehand\` 目录（含 `freehand.exe` 与 `_internal\`），**不能拆开**，在 PowerShell 中：
+Verify with SHA-256 (see [SHA256SUMS.txt](SHA256SUMS.txt)):
 
 ```powershell
-.\freehand\freehand.exe --help
+Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
+# 7202e0b9c8d1c19389ddc35646b4f3187c5ed47a930ed1245476f38dc4e3e536
 ```
 
-## v0.1.4 相对 v0.1.3 的变化
+> **Requires Git for Windows** for the `bash` tool that agent commands run through. Install [Git for Windows](https://git-scm.com/download/win) and make sure `where bash` resolves. Without it you can still chat, but the model cannot execute commands.
 
-- **安全修复**：`freehand web` 的 token 不再放 cookie，改为页面本地存储 + header 传递；`doctor` 隐藏代理密码。
-- **ACP 会话**：`freehand acp` 支持 Agent Client Protocol v1。
-- 其他修复见 [上游 release notes](https://github.com/microsoft/FreeHand/blob/main/docs/releases/0.1.4.md)。
+## Quick start
 
-## 构建方法
+### Terminal
 
-见 [Freehand-0.1.4-Windows-构建说明.md](Freehand-0.1.4-Windows-构建说明.md)。要点：
+Unzip `Freehand-CLI-0.1.4-win-x64.zip` and keep the whole `freehand\` folder intact (PyInstaller onedir layout — `freehand.exe` and `_internal\` must stay together):
 
-- CLI：Wine 中装 Windows CPython 3.12.10，PyInstaller `--onedir` 打包成 `freehand.exe`。
-- 桌面端：`electron-builder --win nsis zip --x64`，Electron 45.3.4，不签名。
-- 所有源码改动共 6 个文件（+73 / −13），见补丁。
+```powershell
+cd path\to\freehand
+.\freehand.exe login            # Continue with ChatGPT (Plus or Pro); or: login openai | anthropic
+cd your\project
+.\freehand.exe                  # interactive session in this directory
+.\freehand.exe -c               # continue the last session here
+.\freehand.exe -p "fix the failing test"   # headless: summary on stdout
+.\freehand.exe web              # the same sessions in a browser window
+```
 
-## 免责声明
+### Desktop app (beta)
 
-本项目为非官方社区移植，不提供任何保证。**不建议用于生产环境**。使用前请自行评估风险。上游项目版权归 Microsoft 所有，遵循其原许可证。
+Unzip `Freehand-0.1.4-win-x64.zip` and double-click `Freehand.exe`. SmartScreen will warn because the build is unsigned — choose **More info → Run anyway**. The desktop app puts files, changes, Git and a terminal next to the conversation, and shares sessions and settings with the CLI.
+
+### 简体中文
+
+The interface supports Chinese. Pick **简体中文** at first launch or switch it in settings; the full Chinese guide is [README.zh-CN.md](README.zh-CN.md).
+
+## What's new in 0.1.4
+
+- **Security fix:** `freehand web` no longer stores its token in a cookie (other same-machine ports could read it); page-local storage + header instead. `doctor` now hides proxy passwords.
+- **ACP sessions:** `freehand acp` speaks Agent Client Protocol v1, so editors can drive Freehand directly.
+- Desktop bundled CLI now starts the MCP worker correctly; plus fixes for Copilot sign-in, model list User-Agent, parallel tool results, undo/rewind, image preview and math rendering.
+
+## Build from source
+
+See [Freehand-0.1.4-Windows-构建说明.md](Freehand-0.1.4-Windows-构建说明.md). The complete Windows adaptation is a 6-file patch (+73 / −13) at [freehand-windows-014.patch](freehand-windows-014.patch).
+
+In short: the CLI is built with Windows CPython 3.12.10 inside Wine via PyInstaller `--onedir`; the desktop shell is built with `electron-builder --win nsis zip --x64`. Two Wine-specific gotchas are documented in the build notes (PyInstaller file redirection throws `Invalid handle` — use a pipe; electron-builder needs a 64-bit wine wrapper for the NSIS uninstaller).
+
+## Disclaimer
+
+This is an **unofficial community port**, provided without warranty. Not recommended for production use. Upstream project copyright belongs to Microsoft and follows its original license. Use at your own risk.
+
+## License
+
+MIT — same as upstream. See [LICENSE](LICENSE).
