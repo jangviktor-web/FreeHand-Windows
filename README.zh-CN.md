@@ -34,9 +34,9 @@ Freehand 得分最高、成本最低，平均耗时也最短（[结果](#结果)
 > Alpha 阶段。**Freehand 没有沙箱：** 模型执行的命令拥有你的全部权限，执行前不会询问。运行不可信代码时请使用容器或虚拟机，并阅读[安全模型](https://github.com/microsoft/FreeHand/blob/main/docs/security.md)。本仓库的 Windows 包**未签名**，SmartScreen 会提示，请选「更多信息 → 仍要运行」。
 
 <p align="center">
-  <img src="docs/assets/freehand-web.png" alt="Windows 上的 Freehand：深色主题工作区，含会话列表、项目列表、服务选择与输入框。">
+  <img src="docs/assets/demo.gif" alt="Freehand 0.1.4 Windows 演示：简体中文界面、DeepSeek Hy4 与真实的 bash 工具调用。" width="900">
   <br>
-  <sub>Windows 版 `freehand web` 界面，由内置 CLI 在本地提供。</sub>
+  <sub>42 秒 Windows 真机演示 —— 简体中文界面、DeepSeek Hy4 与一次真实的 <code>bash</code> 工具调用。<a href="docs/assets/demo.mp4">下载原始 MP4（6.5 MB）</a></sub>
 </p>
 
 ## 动态
@@ -115,12 +115,6 @@ cd your\project
 </p>
 
 ## 功能截图
-
-**演示视频** —— 42 秒 Windows 真机演示：简体中文界面、DeepSeek Hy4 模型，以及一次真实的 `bash` 工具调用（生成 200 行日志文件）。
-
-![Freehand 0.1.4 Windows 演示](docs/assets/demo.gif)
-
-[下载原始 MP4（6.5 MB）](docs/assets/demo.mp4)
 
 **Web 界面** —— Windows 原生运行内置 CLI 的 `freehand web`：
 

@@ -32,9 +32,9 @@ This Windows build ships a native `freehand.exe` CLI and an Electron desktop app
 > Alpha. **Freehand has no sandbox:** the model's commands run with your permissions and nothing asks first. Use a container or VM for code you do not trust, and read the [upstream security model](https://github.com/microsoft/FreeHand/blob/main/docs/security.md). Windows builds here are **unsigned** — SmartScreen will prompt; choose *More info → Run anyway*.
 
 <p align="center">
-  <img src="docs/assets/freehand-web.png" alt="Freehand on Windows: a dark workspace with conversation and project lists, a service picker, and a prompt box.">
+  <img src="docs/assets/demo.gif" alt="Freehand 0.1.4 Windows demo: Chinese UI, DeepSeek Hy4, and a real bash tool call." width="900">
   <br>
-  <sub>The Windows `freehand web` interface, served locally by the bundled CLI.</sub>
+  <sub>42-second Windows demo — Chinese interface, DeepSeek Hy4, and a real <code>bash</code> tool call. <a href="docs/assets/demo.mp4">Download the original MP4 (6.5 MB)</a></sub>
 </p>
 
 ## News
@@ -113,12 +113,6 @@ Pick **简体中文** at first launch, or switch it in settings. Functionality i
 </p>
 
 ## Screenshots
-
-**Demo video** — 42-second walkthrough of Freehand on Windows: Chinese UI, DeepSeek Hy4, and a real `bash` tool call that writes a log file.
-
-![Freehand 0.1.4 Windows demo](docs/assets/demo.gif)
-
-[Download the original MP4 (6.5 MB)](docs/assets/demo.mp4)
 
 **Web interface** — running natively on Windows from the bundled CLI (`freehand web`):
 
