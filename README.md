@@ -1,65 +1,61 @@
 <p align="center">
-  <img src="docs/assets/freehand-web.png" alt="Freehand. Give the model a freehand!" width="720">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-header-dark.svg?v=bold-2">
+    <img src="docs/assets/readme-header-light.svg?v=bold-2" alt="Freehand. Give the model a freehand!" width="640">
+  </picture>
 </p>
 
 <p align="center">
   <a href="https://github.com/jangviktor-web/FreeHand-Windows/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.4-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://github.com/microsoft/FreeHand"><img alt="Upstream" src="https://img.shields.io/badge/upstream-microsoft%2FFreeHand-0E9FD8?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="https://github.com/jangviktor-web/FreeHand-Windows/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="https://github.com/jangviktor-web/FreeHand-Windows"><img alt="Platform: Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white&labelColor=0B0B0C"></a>
-  <a href="README.zh-CN.md"><img alt="简体中文" src="https://img.shields.io/badge/简体中文-支持-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="https://github.com/jangviktor-web/FreeHand-Windows"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white&labelColor=0B0B0C"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
 <p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><sub>This is an unofficial Windows port of [microsoft/FreeHand](https://github.com/microsoft/FreeHand), written in the style of the upstream README.</sub></p>
 
-# Freehand for Windows (unofficial)
+# Freehand for Windows
 
-> 🪟 **Unofficial Windows x64 port** of [microsoft/FreeHand](https://github.com/microsoft/FreeHand). Upstream officially supports only macOS and Linux and hard-blocks `win32` in its source. This repo applies a minimal patch set and cross-compiles the CLI with Wine to produce native Windows binaries. Not affiliated with or endorsed by Microsoft.
+> 🪟 **Unofficial Windows x64 port.** Upstream officially supports only macOS and Linux and hard-blocks `win32`. This repo applies a minimal patch set and builds natively to produce a working Windows client. Not affiliated with or endorsed by Microsoft.
 
 **An agent harness that leaves the decisions to the model.**
 
-Freehand gives a frontier model a runtime description of about 200 words, one `bash` tool, and control over its own context. This build brings the same experience to Windows: a native `freehand.exe` CLI and an Electron desktop app, with a **Chinese-language interface**.
+Freehand gives a frontier model three things: a runtime description of about 200 words, one `bash` tool, and control over its own context. Against Codex, Claude Code, Gemini CLI, OpenCode, Pi and DeepSeek Harness, on five benchmarks with three model families, it scored highest and cost least in every setting we ran, and was fastest on average ([results](#results), from upstream).
 
-[Quick start](#quick-start) · [Screenshots](#screenshots) · [中文说明](README.zh-CN.md) · [Upstream docs](https://github.com/microsoft/FreeHand#readme) · [Releases](https://github.com/jangviktor-web/FreeHand-Windows/releases)
+This Windows build ships a native `freehand.exe` CLI and an Electron desktop app, with a **Chinese-language interface**, sharing the same sessions and settings across terminal and desktop.
 
-> ⚠️ **Alpha. Freehand has no sandbox:** the model's commands run with your permissions and nothing asks first. Use a container or VM for code you do not trust, and read the [upstream security model](https://github.com/microsoft/FreeHand/blob/main/docs/security.md). Windows builds here are **unsigned** — SmartScreen will prompt; choose *More info → Run anyway*.
+**Use it with a frontier model.** Freehand leaves the decisions to the model, so it pays off when the model can make them well: with weaker models, traditional harnesses still do better ([results](#results)).
 
-## Screenshots
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [The idea](#the-idea) · [Security](#security) · [Automatic updates](#automatic-updates) · [Releases](https://github.com/jangviktor-web/FreeHand-Windows/releases) · [Upstream docs](https://github.com/microsoft/FreeHand#readme)
 
-**Web interface** — running natively on Windows from the bundled CLI (`freehand web`):
-
-<p align="center">
-  <img src="docs/assets/freehand-web.png" width="900" alt="Freehand web interface on Windows: a dark workspace with a conversation sidebar, project list, service picker (ChatGPT, OpenAI, Anthropic, More services), and a prompt box.">
-  <br>
-  <sub>The Windows build serving the web UI locally; open the one-time URL printed in the terminal.</sub>
-</p>
-
-**Command line** — `freehand.exe --help` in PowerShell:
+> Alpha. **Freehand has no sandbox:** the model's commands run with your permissions and nothing asks first. Use a container or VM for code you do not trust, and read the [upstream security model](https://github.com/microsoft/FreeHand/blob/main/docs/security.md). Windows builds here are **unsigned** — SmartScreen will prompt; choose *More info → Run anyway*.
 
 <p align="center">
-  <img src="docs/assets/freehand-cli.png" width="900" alt="PowerShell window showing freehand.exe --help with subcommands: login, logout, status, models, sessions, trace, skills, mcp, acp, web, stats, doctor, gc, update, check.">
+  <img src="docs/assets/freehand-web.png" alt="Freehand on Windows: a dark workspace with conversation and project lists, a service picker, and a prompt box.">
   <br>
-  <sub>The native PE32+ x64 CLI. All upstream subcommands are available.</sub>
+  <sub>The Windows `freehand web` interface, served locally by the bundled CLI.</sub>
 </p>
 
 ## News
 
+- **[2026.12]** 🪟 Added native Windows x64 builds: NSIS installer, portable zip, standalone CLI, plus GitHub Actions that follow upstream automatically.
 - **[2026.12]** Built **v0.1.4 Preview** from upstream commit `114545c` — security update + ACP sessions.
-- **[2026.12]** Added native Windows x64 builds (NSIS installer, portable zip, standalone CLI).
+- **[2026.12]** 📄 Upstream released the [Freehand paper](https://arxiv.org/abs/2612.02442) and open-sourced `freehand-ai` on [PyPI](https://pypi.org/project/freehand-ai/).
 
 ## Install
+
+Supported platforms: **Windows x64** (native builds from this repo). Upstream officially supports macOS and Linux; its CLI and web UI also run in Linux under WSL2.
 
 Download from [GitHub Releases](https://github.com/jangviktor-web/FreeHand-Windows/releases). No administrator rights required; everything is portable.
 
 | File | Size | Description |
 |---|---|---|
 | `Freehand-0.1.4-win-x64.exe` | 139 MB | NSIS installer → `%LOCALAPPDATA%\Programs\Freehand`, with uninstaller |
-| `Freehand-0.1.4-win-x64.zip` | 173 MB | Portable build — unzip and run `Freehand.exe` |
-| `Freehand-CLI-0.1.4-win-x64.zip` | 26 MB | CLI only — `freehand.exe` + `_internal\` |
+| `Freehand-0.1.4-win-x64.zip` | 173 MB | Portable build — unzip and run |
+| `Freehand-CLI-0.1.4-win-x64.zip` | 26 MB | CLI only — `freehand.exe` |
 
-Verify with SHA-256. The authoritative checksums ship with each Release as
-[`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/latest/download/SHA256SUMS.txt)
-(and are regenerated on every automated build):
+Verify with SHA-256. Authoritative checksums ship with each Release as [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/latest/download/SHA256SUMS.txt) (regenerated on every automated build):
 
 ```powershell
 Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
@@ -76,47 +72,144 @@ Unzip `Freehand-CLI-0.1.4-win-x64.zip` and keep the whole `freehand\` folder int
 
 ```powershell
 cd path\to\freehand
-.\freehand.exe login            # Continue with ChatGPT (Plus or Pro); or: login openai | anthropic
+.\freehand.exe login            # Continue with ChatGPT (Plus or Pro); or an API key: login openai | anthropic
 cd your\project
 .\freehand.exe                  # interactive session in this directory
 .\freehand.exe -c               # continue the last session here
-.\freehand.exe -p "fix the failing test"   # headless: summary on stdout
+.\freehand.exe -p "fix the failing test"   # headless: activity on stderr, final summary on stdout
 .\freehand.exe web              # the same sessions in a browser window
 ```
 
+Every command, key, slash command and setting is in the [upstream usage docs](https://github.com/microsoft/FreeHand/blob/main/docs/usage.md).
+
 ### Desktop app (beta)
 
-Unzip `Freehand-0.1.4-win-x64.zip` and double-click `Freehand.exe`. SmartScreen will warn because the build is unsigned — choose **More info → Run anyway**. The desktop app puts files, changes, Git and a terminal next to the conversation, and shares sessions and settings with the CLI.
+<p align="center">
+  <img src="docs/assets/freehand-cli.png" width="900" alt="PowerShell window showing freehand.exe --help with subcommands login, status, models, sessions, mcp, acp, web, doctor.">
+  <br>
+  <sub>The native PE32+ x64 CLI. All upstream subcommands are available.</sub>
+</p>
 
-### 简体中文
+The desktop app is optional. It puts files, changes, Git and a terminal next to the conversation, and shares sessions and settings with the terminal, so a session started in one continues in the other.
 
-The interface supports Chinese. Pick **简体中文** at first launch or switch it in settings; the full Chinese guide is [README.zh-CN.md](README.zh-CN.md).
+Unzip `Freehand-0.1.4-win-x64.zip` and double-click `Freehand.exe`. SmartScreen will warn because the build is unsigned — choose **More info → Run anyway**.
 
-## What's new in 0.1.4
+Sign in from the app, or with `freehand.exe login`. More in the [upstream desktop docs](https://github.com/microsoft/FreeHand/blob/main/desktop/README.md).
 
-- **Security fix:** `freehand web` no longer stores its token in a cookie (other same-machine ports could read it); page-local storage + header instead. `doctor` now hides proxy passwords.
-- **ACP sessions:** `freehand acp` speaks Agent Client Protocol v1, so editors can drive Freehand directly.
-- Desktop bundled CLI now starts the MCP worker correctly; plus fixes for Copilot sign-in, model list User-Agent, parallel tool results, undo/rewind, image preview and math rendering.
+### Chinese interface
 
-## Build from source
+Pick **简体中文** at first launch, or switch it in settings. Functionality is identical to the English interface.
 
-See [Freehand-0.1.4-Windows-构建说明.md](Freehand-0.1.4-Windows-构建说明.md). The complete Windows adaptation is a 6-file patch at [freehand-windows.patch](freehand-windows.patch).
+## Screenshots
 
-The [automated workflow](.github/workflows/build-windows.yml) builds natively on GitHub's `windows-latest` runner — no Wine needed: the CLI via PyInstaller `--onedir`, the desktop shell via `electron-builder --win nsis zip --x64`. To reproduce locally, run `python scripts/apply_windows_patch.py upstream` then `powershell -File scripts/build-windows.ps1 -Source upstream -Out dist`.
+**Web interface** — running natively on Windows from the bundled CLI (`freehand web`):
+
+<p align="center">
+  <img src="docs/assets/freehand-web.png" width="900" alt="Freehand web interface on Windows: dark theme with conversation and project lists, service picker (ChatGPT, OpenAI, Anthropic, More services), and a prompt box.">
+</p>
+
+**Command line** — `freehand.exe --help` in PowerShell:
+
+<p align="center">
+  <img src="docs/assets/freehand-cli.png" width="900" alt="PowerShell window showing the full freehand.exe --help output.">
+</p>
+
+## The idea
+
+The Bitter Lesson says that knowledge hand-built into AI systems helps at first, then gets overtaken by general methods. Mainstream harnesses make many decisions for the model: prompts prescribe how to approach a task, tool sets and timeouts prescribe how to act, and threshold compaction decides what to remember — all before the model sees the task. For weaker models these are crutches; for frontier models they become cages. Freehand follows one principle: **give the model a shell, its own memory and a meter, and let it decide the rest.**
+
+| Decision | Common harnesses | Freehand |
+|---|---|---|
+| How to approach a task (strategy) | Rules, workflows and reminders in a long system prompt | Purely descriptive runtime notes, no rules |
+| Which tools to use (execution) | Dozens of pre-built tools | One `bash` tool the model constructs per task |
+| How long a command runs (execution) | Fixed timeouts and polling intervals | The model sets each command's timeout, and can background work |
+| What stays in context (memory) | Auto-compaction at a fixed threshold | The model manages its own context at runtime |
+
+Optional compaction remains available but off by default. The model-facing surface stays deliberately small; the human-facing side is complete: desktop app (beta), browser UI (`freehand web`) and terminal UI, with streaming Markdown, interruption, sessions and resume, per-turn undo, model switching, cost and context display, and HTML export.
+
+## Results
+
+The following numbers are from upstream. Across 11 settings (five benchmarks; models GPT-6-astra, Claude Opus 5.5 and Gemini 4 Carbon), Freehand scored highest and cost least in every setting, with the shortest mean time per task. Versus first-party harnesses, it gained 5.1 percentage points and cut cost 45% on average. The Windows build reuses the same runtime, so behavior is identical.
+
+| Benchmark | Model | Freehand (score · cost/task) | First-party harness (score · cost/task) |
+|---|---|---|---|
+| Terminal-Bench 4 | GPT-6-astra | **57.1%** · **$3.34** | Codex 54.6% · $6.13 |
+| | Claude Opus 5.5 | **61.9%** · **$3.38** | Claude Code 54.9% · $4.91 |
+| Terminal-Bench Science | GPT-6-astra | **63.8%** · **$8.54** | Codex 58.1% · $12.99 |
+| Agents' Last Exam | GPT-6-astra | **67.5%** · **$2.06** | Codex 63.6% · $4.64 |
+| OSWorld 2.1 | GPT-6-astra | **76.2%** · **$4.51** | Codex 68.3% · $15.33 |
+
+With weaker models the result flips. Freehand targets frontier models; with smaller models, the model's own first-party harness may be a better fit. Other baselines, ablations and analysis are in the [upstream paper](https://arxiv.org/abs/2612.02442).
+
+## Models and providers
+
+| Provider | How to sign in |
+|---|---|
+| OpenAI (default) | `freehand.exe login` with a ChatGPT Plus or Pro plan, or `login openai` with an API key |
+| Anthropic | `freehand.exe login anthropic`, then `--provider anthropic` |
+| Any OpenAI Chat Completions-compatible endpoint | `--provider openai-chat --api-base <url> --api-key-env <VAR>` |
+| Gateways such as LiteLLM, one key for several models | [upstream gateway docs](https://github.com/microsoft/FreeHand/blob/main/docs/gateway.md) |
+
+Switch models mid-session with `/model`; the provider switches with it.
+
+## Security
+
+Freehand is a local tool that runs with your permissions. It has no sandbox and no confirmation prompts: you define the boundary outside Freehand, and inside it the model decides everything.
+
+- Commands run as you, with access to your files, network, credentials and environment variables.
+- On Windows the agent tool runs through `bash -lc`, so Git for Windows' Git Bash or WSL's bash must be on `PATH`.
+- Repository contents are untrusted input. `AGENTS.md` and project skills are loaded only from folders you have trusted.
+- No telemetry. Freehand talks only to your configured model service and MCP servers.
+- These binaries are unsigned — download from this repo's Releases page and check the SHA-256.
+
+The full security model is in the [upstream security docs](https://github.com/microsoft/FreeHand/blob/main/docs/security.md). Report vulnerabilities via [upstream SECURITY.md](https://github.com/microsoft/FreeHand/blob/main/SECURITY.md).
+
+## Development
+
+The upstream source mirror is in [`upstream/`](upstream/), with the exact commit recorded there. The Windows adaptation is [`freehand-windows.patch`](freehand-windows.patch).
+
+The [automated workflow](.github/workflows/build-windows.yml) builds natively on GitHub's `windows-latest` runner — no Wine: the CLI via PyInstaller `--onedir`, the desktop shell via `electron-builder --win nsis zip --x64`. To reproduce locally:
+
+```powershell
+python scripts/apply_windows_patch.py upstream
+powershell -File scripts/build-windows.ps1 -Source upstream -Out dist
+```
+
+## 🧭 About upstream
+
+Freehand is part of Microsoft Research's [AgentOpt series](https://microsoft.github.io/SkillOpt/agentopt/), covering the parts of an agent system. This repo ports only the harness; upstream copyright belongs to Microsoft. See the [AgentOpt series page](https://microsoft.github.io/SkillOpt/agentopt/).
 
 ## Automatic updates
 
-Windows builds stay in sync with upstream automatically:
-
-- [`upstream/`](upstream/) is a pristine mirror of microsoft/FreeHand `main`; the exact commit is in [`.upstream-commit`](upstream/.upstream-commit).
-- A scheduled GitHub Actions workflow polls upstream every 6 hours. When a new commit appears it syncs the source, applies the [idempotent Windows patch](scripts/apply_windows_patch.py), rebuilds on `windows-latest`, and publishes/updates the [GitHub Release](https://github.com/jangviktor-web/FreeHand-Windows/releases).
+- [`upstream/`](upstream/) is a pristine mirror of microsoft/FreeHand `main`.
+- A scheduled GitHub Actions workflow polls upstream every 6 hours. On a new commit it syncs the source, applies the [idempotent Windows patch](scripts/apply_windows_patch.py), rebuilds on `windows-latest`, and publishes/updates the [GitHub Release](https://github.com/jangviktor-web/FreeHand-Windows/releases).
 - You can also trigger it manually via **Actions → Auto-build Windows client → Run workflow** (optionally force a rebuild).
 
-The patch is anchor-based rather than line-number-based, so routine upstream edits do not break it; if an anchor ever moves, the workflow fails loudly with a clear message instead of silently producing a bad build.
+## Contributing
+
+Issues and PRs are welcome — especially fixes when an upstream change breaks a patch anchor. See this repo's Issues.
+
+## Citation
+
+If Freehand helps your research, please cite the [upstream paper](https://arxiv.org/abs/2612.02442):
+
+```bibtex
+@article{zeng2026freehand,
+  title  = {Freehand: The Bitter Lesson Comes to Agent Harnesses},
+  author = {Zeng, Zezi and Zhao, Yuke and Tian, Muzhao and Yang, Yifan and Dai, Qi and Liu, Bei and Qiu, Kai
+            and Zhao, Xinyi and Tian, Yurun and Li, Ji and Zhuang, Bohan and Zhu, Jihua and Luo, Chong},
+  journal = {arXiv preprint arXiv:2612.02442},
+  year   = {2026}
+}
+```
+
+## Trademarks
+
+This is an unofficial port, not affiliated with or endorsed by Microsoft, OpenAI, Anthropic or Google. References to ChatGPT, Codex, Claude and Gemini are for compatibility only. The trademark notice in the [upstream English README](https://github.com/microsoft/FreeHand/blob/main/README.md#trademarks) governs.
 
 ## Disclaimer
 
-This is an **unofficial community port**, provided without warranty. Not recommended for production use. Upstream project copyright belongs to Microsoft and follows its original license. Use at your own risk.
+This is an unofficial community port, provided without warranty. Not recommended for production use. Use at your own risk.
 
 ## License
 
