@@ -1,0 +1,157 @@
+diff --git a/desktop/main.js b/desktop/main.js
+index 61579e0..c65e879 100644
+--- a/desktop/main.js
++++ b/desktop/main.js
+@@ -18,7 +18,9 @@ const DEVELOPMENT = !app.isPackaged || Boolean(require("./package.json").freehan
+ const SMOKE = process.env.FREEHAND_DESKTOP_SMOKE === "1";   // load the page, report, quit: for checking a build
+ const recovery = require("./recovery");
+ const { createNotices } = require("./notice");
+-const INSTALL = "curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh";
++const INSTALL = process.platform === "win32"
++  ? "pip install freehand-ai   (Python 3.10+, requires bash on PATH)"
++  : "curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh";
+ let win = null;
+ let unseenTurns = 0;
+ let serviceBin = null, restarting = null, serviceStale = false;
+@@ -34,14 +36,15 @@ function findFreehand() {
+       process.platform === "win32" ? "freehand.exe" : "freehand");
+     try { fs.accessSync(local, fs.constants.X_OK); return local; } catch { /* use the installed CLI */ }
+   }
+-  const bundled = path.join(process.resourcesPath || __dirname, "freehand", "freehand");
++  const bundled = path.join(process.resourcesPath || __dirname, "freehand",
++    process.platform === "win32" ? "freehand.exe" : "freehand");
+   try { fs.accessSync(bundled, fs.constants.X_OK); return bundled; } catch { /* development checkout */ }
+   const chosen = readState().cli;
+   if (chosen) { try { fs.accessSync(chosen, fs.constants.X_OK); return chosen; } catch { /* moved */ } }
+   const dirs = [...(process.env.PATH || "").split(path.delimiter), path.join(os.homedir(), ".local", "bin"),
+                 "/opt/homebrew/bin", "/usr/local/bin"];
+   for (const dir of dirs) {
+-    const candidate = path.join(dir, "freehand");
++    const candidate = path.join(dir, process.platform === "win32" ? "freehand.exe" : "freehand");
+     try {
+       fs.accessSync(candidate, fs.constants.X_OK);
+       return candidate;
+diff --git a/desktop/package.json b/desktop/package.json
+index 2ccb3b6..88f1444 100644
+--- a/desktop/package.json
++++ b/desktop/package.json
+@@ -57,6 +57,24 @@
+         "rpm"
+       ]
+     },
++    "win": {
++      "icon": "build/icon.png",
++      "target": [
++        {
++          "target": "nsis",
++          "arch": [
++            "x64"
++          ]
++        },
++        {
++          "target": "zip",
++          "arch": [
++            "x64"
++          ]
++        }
++      ],
++      "artifactName": "${productName}-${version}-win-${arch}.${ext}"
++    },
+     "extraResources": [
+       {
+         "from": "runtime/freehand",
+diff --git a/src/freehand/__init__.py b/src/freehand/__init__.py
+index 74e1492..25a12a2 100644
+--- a/src/freehand/__init__.py
++++ b/src/freehand/__init__.py
+@@ -1,3 +1,7 @@
+ """Freehand: an agent harness that leaves the decisions to the model."""
+ 
++from freehand import _win
++
++_win.install()
++
+ __version__ = "0.1.4"
+diff --git a/src/freehand/_win.py b/src/freehand/_win.py
+new file mode 100644
+index 0000000..a633e9d
+--- /dev/null
++++ b/src/freehand/_win.py
+@@ -0,0 +1,36 @@
++"""Windows compatibility shim.
++
++Freehand is written for POSIX: it shells out to bash, kills process groups, and uses fcntl locks. On Windows the
++parts that do not need a POSIX kernel are kept working:
++
++* ``os.killpg`` (absent on Windows) becomes a process-tree kill through ``taskkill /T /F``;
++* ``signal.SIGKILL`` / ``SIGHUP`` (absent on Windows) are mapped to ``SIGTERM`` so that call sites referencing them
++  do not raise ``AttributeError`` before the kill ever happens;
++* ``fcntl``-based advisory locks are already guarded by the call sites (``fcntl is None``), so nothing is done here.
++
++This is a stopgap for the Windows preview build, not a port: the agent's bash tool still needs a real bash
++(Git for Windows' Git Bash, or WSL) on PATH.
++"""
++from __future__ import annotations
++
++import os
++import signal
++import subprocess
++
++
++def _kill_tree(pid: int, sig: int) -> None:  # noqa: ARG001 - sig is POSIX-only; Windows kills the tree outright
++    """Stand-in for ``os.killpg``: kill the process and everything it started."""
++    if pid is None or pid <= 0:
++        raise ProcessLookupError(pid)
++    subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
++                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
++
++
++def install() -> None:
++    if os.name != "nt":
++        return
++    for name in ("SIGKILL", "SIGHUP", "SIGWINCH"):
++        if not hasattr(signal, name):
++            setattr(signal, name, signal.SIGTERM)
++    if not hasattr(os, "killpg"):
++        os.killpg = _kill_tree  # type: ignore[attr-defined]
+diff --git a/src/freehand/cli.py b/src/freehand/cli.py
+index bcd3f07..d2a2d61 100644
+--- a/src/freehand/cli.py
++++ b/src/freehand/cli.py
+@@ -1193,15 +1193,14 @@ def cmd_update(args: argparse.Namespace) -> int:
+ def main(argv: list[str] | None = None) -> int:
+     raw = sys.argv[1:] if argv is None else list(argv)
+     if sys.platform == "win32" and not any(a in ("-h", "--help", "--version") for a in raw):
+-        print(
+-            "Freehand does not run natively on Windows yet (it requires POSIX bash).\n"
+-            "Run Freehand inside WSL2 instead:\n"
+-            "  1. PowerShell: wsl --install\n"
+-            "  2. Inside WSL2: "
+-            "curl -LsSf https://raw.githubusercontent.com/microsoft/FreeHand/main/install.sh | sh",
+-            file=sys.stderr,
+-        )
+-        return 2
++        # Windows preview build: the interface, sessions and model calls run natively; the agent's one tool runs
++        # `bash -lc`, so tool calls need a bash on PATH (Git for Windows' Git Bash, or WSL's bash).
++        if not shutil.which("bash"):
++            print(
++                "warning: no bash found on PATH. Freehand's tool calls run through bash; install Git for Windows "
++                "(Git Bash) or WSL and reopen the app, or the model can chat but not run commands.\n",
++                file=sys.stderr,
++            )
+     parser = argparse.ArgumentParser(prog="freehand", description="An agent harness that leaves the decisions to the model. "
+                                      "Run without a command for an interactive session in the current directory.")
+     parser.add_argument("--version", action="version", version=f"freehand {__version__}")
+diff --git a/src/freehand/runtime/agent.py b/src/freehand/runtime/agent.py
+index 1776e3a..40704c8 100755
+--- a/src/freehand/runtime/agent.py
++++ b/src/freehand/runtime/agent.py
+@@ -1501,7 +1501,7 @@ class Agent:
+             return f"bash: timeout_s must be a number of seconds, got {json.dumps(raw_timeout)[:200]}; the command was not run"
+         if timeout < 1 or timeout > 86400:
+             return f"bash: timeout_s must be between 1 and 86400 seconds, got {timeout}; the command was not run"
+-        cwd = self.cfg.get("workdir") or "/app"
++        cwd = self.cfg.get("workdir") or ("." if os.name == "nt" else "/app")
+         Path(cwd).mkdir(parents=True, exist_ok=True)
+         outfile = self.out_path(k)
+         env = _shellenv.filter_env(dict(os.environ), self.cfg.get("shell_environment_policy"))
