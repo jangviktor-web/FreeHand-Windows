@@ -179,6 +179,21 @@ powershell -File scripts/build-windows.ps1 -Source upstream -Out dist
 
 Freehand is part of Microsoft Research's [AgentOpt series](https://microsoft.github.io/SkillOpt/agentopt/), covering the parts of an agent system. This repo ports only the harness; upstream copyright belongs to Microsoft. See the [AgentOpt series page](https://microsoft.github.io/SkillOpt/agentopt/).
 
+### Relationship to microsoft/FreeHand
+
+This repository is an **independent repo**, not a GitHub fork — GitHub only records fork relationships at creation time, so an existing standalone repo cannot be converted into one. It is nonetheless linked to upstream in every practical way:
+
+- **Homepage** points to [microsoft/FreeHand](https://github.com/microsoft/FreeHand); the description and topics name the upstream explicitly.
+- **`upstream/`** mirrors upstream `main` verbatim, with the exact commit in [`upstream/.upstream-commit`](upstream/.upstream-commit).
+- **Automation** polls upstream and rebuilds Windows binaries whenever upstream advances (see below).
+- To follow upstream manually, add the remote and diff against it:
+
+  ```bash
+  git remote add upstream https://github.com/microsoft/FreeHand.git
+  git fetch upstream
+  git diff HEAD..upstream/main -- upstream/
+  ```
+
 ## Automatic updates
 
 - [`upstream/`](upstream/) is a pristine mirror of microsoft/FreeHand `main`.

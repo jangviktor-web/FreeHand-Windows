@@ -181,6 +181,21 @@ powershell -File scripts/build-windows.ps1 -Source upstream -Out dist
 
 Freehand 属于微软研究院的 [AgentOpt 系列](https://microsoft.github.io/SkillOpt/agentopt/)，覆盖智能体系统的各个部分。本仓库仅移植其中的运行框架，上游项目版权归 Microsoft 所有，详见 [AgentOpt 系列主页](https://microsoft.github.io/SkillOpt/agentopt/)。
 
+### 与 microsoft/FreeHand 的关联
+
+本仓库是**独立仓库**，不是 GitHub fork —— GitHub 只在创建仓库时记录 fork 关系，已有的独立仓库无法事后转为 fork。但它在实际层面上与上游充分关联：
+
+- **主页**指向 [microsoft/FreeHand](https://github.com/microsoft/FreeHand)，描述和 Topics 中也明确标注上游。
+- **`upstream/`** 逐字镜像上游 `main`，精确 commit 记录在 [`upstream/.upstream-commit`](upstream/.upstream-commit)。
+- **自动化**轮询上游，一旦上游更新就重建 Windows 二进制（见下节）。
+- 手动跟踪上游可添加 remote 后对比：
+
+  ```bash
+  git remote add upstream https://github.com/microsoft/FreeHand.git
+  git fetch upstream
+  git diff HEAD..upstream/main -- upstream/
+  ```
+
 ## 自动更新
 
 - [`upstream/`](upstream/) 是 microsoft/FreeHand `main` 分支的纯净镜像。
