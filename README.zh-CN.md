@@ -45,6 +45,7 @@ Freehand 得分最高、成本最低，平均耗时也最短（[结果](#结果)
 - **[2026.12]** 基于上游 `50ffa884` 构建 **v0.1.5 Preview** —— 终端控制序列加固、`~/.freehand` 私有化与上下文兜底摘要。
 - **[2026.12]** 基于上游 `114545c` 构建 **v0.1.4 Preview** —— 安全更新 + ACP 会话。
 - **[2026.12]** 📄 上游发布 [Freehand 论文](https://arxiv.org/abs/2612.02442)，并在 [PyPI](https://pypi.org/project/freehand-ai/) 开源 `freehand-ai`。
+- 📜 完整版本历史见[更新日志](#更新日志)。
 
 ## 安装
 
@@ -188,7 +189,10 @@ Freehand 是一个以你的权限运行的本地工具。它没有沙箱，也�
 ```powershell
 python scripts/apply_windows_patch.py upstream
 powershell -File scripts/build-windows.ps1 -Source upstream -Out dist
+powershell -File scripts/smoke-test.ps1 -CliExe upstream/desktop/runtime/freehand/freehand.exe -ExpectedVersion <版本>
 ```
+
+发布前 CI 会对打包后的 CLI 跑[冒烟测试](scripts/smoke-test.ps1)（`--version`、`--help`、`doctor`、`status`），出现 Python traceback 或异常退出即中止发布。它防的是哪些 Windows 兼容坑，见[构建说明](Freehand-0.1.5-Windows-%E6%9E%84%E5%BB%BA%E8%AF%B4%E6%98%8E.md)。
 
 ## 🧭 关于上游
 
@@ -218,6 +222,34 @@ Freehand 属于微软研究院的 [AgentOpt 系列](https://microsoft.github.io/
 ## 参与贡献
 
 欢迎提交 issue 和 PR，尤其是补丁锚点因上游改动失效时的修复，见本仓库 Issues。
+
+## 更新日志
+
+本仓库版本跟随上游并叠加最小 Windows 适配。下面只列与 Windows 包直接相关的变化；上游完整变更见 [CHANGELOG.md](https://github.com/microsoft/FreeHand/blob/main/CHANGELOG.md)。
+
+### v0.1.5（当前）— 上游 `50ffa884`
+
+**上游变化**
+
+- 🔒 终端控制序列加固：模型回复、推理、命令及其输出在显示前剥离控制序列，被打印的文件或网页再也无法清屏、覆盖界面或改写剪贴板。
+- 🔒 私有家目录：`~/.freehand`（或 `FREEHAND_HOME`）以 0700 创建，旧版本遗留的宽松权限目录首次使用时自动收紧。
+- 兜底摘要：关闭自动摘要后，仅在上下文即将装不下时摘要一次，而不是以 *context full* 结束回合。
+- 修复：终端鼠标复制保留原文、大小写重命名的撤销、残留 `index.lock`、崩溃的持久化 MCP 服务重启且超时改为单行错误、`send_reasoning` 对新会话生效。
+
+**Windows 移植修复**（实测发现）
+
+- 修复 `freehand doctor` 因 `os.getuid()` 在 Windows 不存在而崩溃——0.1.5 上游私有家目录检查引入，未做平台判断。
+- 修复 `✗` / `✓` 状态符号在 Windows 默认 cp1252 控制台触发 `UnicodeEncodeError` 崩溃——shim 现在强制 stdout/stderr 使用 UTF-8。
+- 新增**发布前冒烟测试**：CI 在原生 Windows 上运行 `--version`、`--help`、`doctor`、`status`，一旦出现 traceback 或非零退出即中止发布，坏包不再上线。
+
+### v0.1.4 — 上游 `114545c`
+
+- 上游：web token 安全修复、新增 `freehand acp`（Agent Client Protocol v1）、bundled CLI 正确启动 MCP worker，以及 Copilot 登录、模型列表 User-Agent、并行工具结果、undo/rewind、图片预览、数学渲染等修复。
+- 本仓库：首次以最小补丁适配 Windows（新增 `_win.py` shim、解除 `win32` 硬拦截、默认工作目录改为 `.`、Electron 查找 `freehand.exe`、新增 NSIS + zip 构建目标），并接入 GitHub Actions 自动构建。
+
+### v0.1.3 — 首个 Windows 构建
+
+- 从上游 0.1.3 源码构建首个非官方 Windows x64 CLI / 便携 zip / NSIS 安装包（沙箱 Wine 交叉编译）。
 
 ## 引用
 

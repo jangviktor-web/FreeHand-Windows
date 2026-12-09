@@ -143,6 +143,21 @@ jobs:
       - name: Build CLI and desktop installers
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -Source upstream -Out dist
 
+      # A successful build is NOT proof that the CLI runs. v0.1.5 shipped two
+      # Windows-only runtime crashes (os.getuid + cp1252 console encoding) that
+      # PyInstaller could not detect. Run the packaged exe on the native runner
+      # BEFORE publishing, so a broken build fails the workflow instead of
+      # silently reaching the Release as a "good" asset.
+      - name: Smoke test packaged CLI on native Windows
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.sync.outputs.version }}
+        run: |
+          $cli = 'upstream/desktop/runtime/freehand/freehand.exe'
+          if (-not (Test-Path $cli)) { throw "Packaged CLI not found at $cli" }
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/smoke-test.ps1 `
+            -CliExe $cli -ExpectedVersion $env:VERSION
+
       - name: Publish GitHub Release
         shell: pwsh
         env:

@@ -36,7 +36,7 @@
 
 | 文件 | 改动 |
 |---|---|
-| `src/freehand/_win.py`（新增） | 补 `SIGKILL/SIGHUP/SIGWINCH`，`os.killpg` 用 `taskkill /F /T` 杀进程树 |
+| `src/freehand/_win.py`（新增） | 补 `SIGKILL/SIGHUP/SIGWINCH`、`os.getuid()` 占位、stdout/stderr 强制 UTF-8；`os.killpg` 用 `taskkill /F /T` 杀进程树 |
 | `src/freehand/__init__.py` | 导入并调用 `_win.install()` |
 | `src/freehand/cli.py` | 解除 `win32` 硬拦截，改为缺 bash 时告警 |
 | `src/freehand/runtime/agent.py` | `workdir` 默认值 Windows 用 `.` 而非 `/app` |
@@ -44,6 +44,25 @@
 | `desktop/package.json` | 补 `build.win`（NSIS + zip，x64） |
 
 上游 0.1.5 对 `agent.py` 的改动集中在 `compact_context` / `run_turn`（上下文兜底摘要），与我们的 `workdir` 改动位于不同位置，无冲突。
+
+## 已知兼容坑与自动拦截（维护者必读）
+
+上游每次发版都可能引入新的 Windows 不兼容调用，而**构建成功不等于能运行**。0.1.5 就是教训：PyInstaller 与 electron-builder 全部通过，但两个命令一跑就崩。
+
+| 版本 | 现象 | 根因 | 规避 |
+|---|---|---|---|
+| 0.1.5 | `freehand doctor` 启动时 Python traceback，`AttributeError: module 'os' has no attribute 'getuid'` | 上游为私有家目录检查新增 `os.getuid()`，未做 Windows 判断（同项目 `mcp.py` 的同类代码却正确用了 `hasattr`） | `_win.install()` 补 `os.getuid()` 占位（返回 PID，使 POSIX owner 判断为 False，跳过 chmod） |
+| 0.1.5 | 输出 `✗` / `✓` 时 `UnicodeEncodeError: 'charmap' codec can't encode character` | Windows 控制台默认 cp1252，无法输出状态符号 | `_win.install()` 将 stdout/stderr 重建为 UTF-8 |
+
+**自动拦截**：`.github/workflows/build-windows.yml` 在构建后、发布前运行 `scripts/smoke-test.ps1`，在原生 Windows 上实际执行 `--version`、`--help`、`doctor`、`status`，检查退出码与 Python traceback。任何一步失败都会让 workflow 变红并**阻止上传 Release 资产**。以后上游再引入类似不兼容，会在 CI 阶段暴露，而不是等用户反馈。
+
+**维护检查清单**（上游发新版时）：
+
+1. 在干净源码副本上跑 `python scripts/apply_windows_patch.py <src>`，确认所有锚点干净命中；若报 `anchor not found`，说明上游改动了补丁位置，先修脚本再构建。
+2. 再跑一次确认幂等（全部 skip）。
+3. 重点检查上游是否新增 `os.getuid` / `fcntl` / `pwd` / `termios` / `signal.SIG*` 等 POSIX-only 调用，或输出非 ASCII 符号——这些是 shim 目前覆盖的范围，新调用要补进 `_win.py`。
+4. 本地冒烟：`powershell -File scripts/smoke-test.ps1 -CliExe <src>/desktop/runtime/freehand/freehand.exe -ExpectedVersion <ver>`（沙箱 Wine 也能跑，但真 Windows 更准）。
+5. 触发 Actions，确认 **Smoke test packaged CLI on native Windows** 步骤为绿色，再核对 Release 资产时间戳与 `SHA256SUMS.txt`。
 
 ## 使用前必做
 

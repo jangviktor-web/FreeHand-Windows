@@ -43,6 +43,7 @@ This Windows build ships a native `freehand.exe` CLI and an Electron desktop app
 - **[2026.12]** Built **v0.1.5 Preview** from upstream commit `50ffa884` — terminal control-sequence hardening, private `~/.freehand`, and a last-resort context summary.
 - **[2026.12]** Built **v0.1.4 Preview** from upstream commit `114545c` — security update + ACP sessions.
 - **[2026.12]** 📄 Upstream released the [Freehand paper](https://arxiv.org/abs/2612.02442) and open-sourced `freehand-ai` on [PyPI](https://pypi.org/project/freehand-ai/).
+- 📜 Full version history: [Changelog](#changelog).
 
 ## Install
 
@@ -186,7 +187,10 @@ The [automated workflow](.github/workflows/build-windows.yml) builds natively on
 ```powershell
 python scripts/apply_windows_patch.py upstream
 powershell -File scripts/build-windows.ps1 -Source upstream -Out dist
+powershell -File scripts/smoke-test.ps1 -CliExe upstream/desktop/runtime/freehand/freehand.exe -ExpectedVersion <version>
 ```
+
+A **pre-release smoke test** actually runs the packaged CLI (`--version`, `--help`, `doctor`, `status`) on the native Windows runner and blocks the Release on any Python traceback or unexpected exit. See the [build notes](Freehand-0.1.5-Windows-%E6%9E%84%E5%BB%BA%E8%AF%B4%E6%98%8E.md) for the Windows-compatibility pitfalls it guards against.
 
 ## 🧭 About upstream
 
@@ -216,6 +220,34 @@ This repository is an **independent repo**, not a GitHub fork — GitHub only re
 ## Contributing
 
 Issues and PRs are welcome — especially fixes when an upstream change breaks a patch anchor. See this repo's Issues.
+
+## Changelog
+
+Releases here track upstream and layer on a minimal Windows adaptation. Only Windows-relevant changes are listed below; for the full upstream history see [CHANGELOG.md](https://github.com/microsoft/FreeHand/blob/main/CHANGELOG.md).
+
+### v0.1.5 (current) — upstream `50ffa884`
+
+**Upstream**
+
+- 🔒 Terminal control sequences: model replies, reasoning, commands and their output are stripped of control sequences before display, so a printed file or fetched page can no longer clear the screen, overdraw the interface or set the clipboard.
+- 🔒 Private home directory: `~/.freehand` (or `FREEHAND_HOME`) is created with mode 0700, and directories left open by an earlier version are tightened on first use.
+- Last-resort summary: with automatic summaries off, Freehand summarizes once only when the context would no longer fit, instead of ending the turn as *context full*.
+- Fixes: mouse-copy keeps text as written, undo of a case-only rename, leftover `index.lock`, crashed persistent MCP servers restart with single-line timeouts, and `send_reasoning` reaches new sessions.
+
+**Windows port** (found by real runtime testing)
+
+- Fixed `freehand doctor` crashing on `os.getuid()` — introduced by 0.1.5's private-home check without a Windows guard.
+- Fixed status symbols `✗` / `✓` raising `UnicodeEncodeError` on the default cp1252 console; the shim now forces stdout/stderr to UTF-8.
+- Added a **pre-release smoke test**: CI runs `--version`, `--help`, `doctor` and `status` on native Windows and aborts the Release on any traceback or non-zero exit, so a broken build can never ship.
+
+### v0.1.4 — upstream `114545c`
+
+- Upstream: web token security fix, new `freehand acp` (Agent Client Protocol v1), bundled CLI now starts the MCP worker, plus Copilot login, model-list User-Agent, parallel tool results, undo/rewind, image previews and math rendering fixes.
+- This repo: first minimal Windows adaptation (`_win.py` shim, removed the `win32` hard block, `.` as the default workdir, Electron looks for `freehand.exe`, NSIS + zip build targets) and first GitHub Actions auto-build.
+
+### v0.1.3 — first Windows build
+
+- First unofficial Windows x64 CLI / portable zip / NSIS installer, built from upstream 0.1.3 (sandbox Wine cross-compile).
 
 ## Citation
 
