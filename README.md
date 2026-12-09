@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jangviktor-web/FreeHand-Windows/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.4-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="https://github.com/jangviktor-web/FreeHand-Windows/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.5-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://github.com/microsoft/FreeHand"><img alt="Upstream" src="https://img.shields.io/badge/upstream-microsoft%2FFreeHand-0E9FD8?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://github.com/jangviktor-web/FreeHand-Windows"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
@@ -32,7 +32,7 @@ This Windows build ships a native `freehand.exe` CLI and an Electron desktop app
 > Alpha. **Freehand has no sandbox:** the model's commands run with your permissions and nothing asks first. Use a container or VM for code you do not trust, and read the [upstream security model](https://github.com/microsoft/FreeHand/blob/main/docs/security.md). Windows builds here are **unsigned** — SmartScreen will prompt; choose *More info → Run anyway*.
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Freehand 0.1.4 Windows demo: Chinese UI, DeepSeek Hy4, and a real bash tool call." width="900">
+  <img src="docs/assets/demo.gif" alt="Freehand 0.1.5 Windows demo: Chinese UI, DeepSeek Hy4, and a real bash tool call." width="900">
   <br>
   <sub>42-second Windows demo — Chinese interface, DeepSeek Hy4, and a real <code>bash</code> tool call. <a href="docs/assets/demo.mp4">Download the original MP4 (6.5 MB)</a></sub>
 </p>
@@ -40,6 +40,7 @@ This Windows build ships a native `freehand.exe` CLI and an Electron desktop app
 ## News
 
 - **[2026.12]** 🪟 Added native Windows x64 builds: NSIS installer, portable zip, standalone CLI, plus GitHub Actions that follow upstream automatically.
+- **[2026.12]** Built **v0.1.5 Preview** from upstream commit `50ffa884` — terminal control-sequence hardening, private `~/.freehand`, and a last-resort context summary.
 - **[2026.12]** Built **v0.1.4 Preview** from upstream commit `114545c` — security update + ACP sessions.
 - **[2026.12]** 📄 Upstream released the [Freehand paper](https://arxiv.org/abs/2612.02442) and open-sourced `freehand-ai` on [PyPI](https://pypi.org/project/freehand-ai/).
 
@@ -51,14 +52,14 @@ Download from [GitHub Releases](https://github.com/jangviktor-web/FreeHand-Windo
 
 | File | Size | Description |
 |---|---|---|
-| `Freehand-0.1.4-win-x64.exe` | 139 MB | NSIS installer → `%LOCALAPPDATA%\Programs\Freehand`, with uninstaller |
-| `Freehand-0.1.4-win-x64.zip` | 173 MB | Portable build — unzip and run |
-| `Freehand-CLI-0.1.4-win-x64.zip` | 26 MB | CLI only — `freehand.exe` |
+| `Freehand-0.1.5-win-x64.exe` | 139 MB | NSIS installer → `%LOCALAPPDATA%\Programs\Freehand`, with uninstaller |
+| `Freehand-0.1.5-win-x64.zip` | 173 MB | Portable build — unzip and run |
+| `Freehand-CLI-0.1.5-win-x64.zip` | 26 MB | CLI only — `freehand.exe` |
 
 Verify with SHA-256. Authoritative checksums ship with each Release as [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/latest/download/SHA256SUMS.txt) (regenerated on every automated build):
 
 ```powershell
-Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
+Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
 # Compare the result with the SHA256SUMS.txt from the same Release.
 ```
 
@@ -68,7 +69,7 @@ Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
 
 ### Terminal
 
-Unzip `Freehand-CLI-0.1.4-win-x64.zip` and keep the whole `freehand\` folder intact (PyInstaller onedir layout — `freehand.exe` and `_internal\` must stay together):
+Unzip `Freehand-CLI-0.1.5-win-x64.zip` and keep the whole `freehand\` folder intact (PyInstaller onedir layout — `freehand.exe` and `_internal\` must stay together):
 
 ```powershell
 cd path\to\freehand
@@ -92,7 +93,7 @@ Every command, key, slash command and setting is in the [upstream usage docs](ht
 
 The desktop app is optional. It puts files, changes, Git and a terminal next to the conversation, and shares sessions and settings with the terminal, so a session started in one continues in the other.
 
-Unzip `Freehand-0.1.4-win-x64.zip` and double-click `Freehand.exe`. SmartScreen will warn because the build is unsigned — choose **More info → Run anyway**.
+Unzip `Freehand-0.1.5-win-x64.zip` and double-click `Freehand.exe`. SmartScreen will warn because the build is unsigned — choose **More info → Run anyway**.
 
 Sign in from the app, or with `freehand.exe login`. More in the [upstream desktop docs](https://github.com/microsoft/FreeHand/blob/main/desktop/README.md).
 
@@ -109,7 +110,7 @@ Pick **简体中文** at first launch, or switch it in settings. Functionality i
 </p>
 
 <p align="center">
-  <img src="docs/assets/zh-ui-settings-about.png" width="900" alt="Freehand Windows Chinese settings - About: Freehand 0.1.4, file locations and local service status.">
+  <img src="docs/assets/zh-ui-settings-about.png" width="900" alt="Freehand Windows Chinese settings - About: Freehand 0.1.5, file locations and local service status.">
 </p>
 
 ## Screenshots

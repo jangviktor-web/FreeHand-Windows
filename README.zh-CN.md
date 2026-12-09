@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jangviktor-web/FreeHand-Windows/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.4-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="https://github.com/jangviktor-web/FreeHand-Windows/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.5-FF8A2A?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://github.com/microsoft/FreeHand"><img alt="上游" src="https://img.shields.io/badge/upstream-microsoft%2FFreeHand-0E9FD8?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="https://github.com/jangviktor-web/FreeHand-Windows"><img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3A78FF?style=for-the-badge&labelColor=0B0B0C"></a>
@@ -34,7 +34,7 @@ Freehand 得分最高、成本最低，平均耗时也最短（[结果](#结果)
 > Alpha 阶段。**Freehand 没有沙箱：** 模型执行的命令拥有你的全部权限，执行前不会询问。运行不可信代码时请使用容器或虚拟机，并阅读[安全模型](https://github.com/microsoft/FreeHand/blob/main/docs/security.md)。本仓库的 Windows 包**未签名**，SmartScreen 会提示，请选「更多信息 → 仍要运行」。
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Freehand 0.1.4 Windows 演示：简体中文界面、DeepSeek Hy4 与真实的 bash 工具调用。" width="900">
+  <img src="docs/assets/demo.gif" alt="Freehand 0.1.5 Windows 演示：简体中文界面、DeepSeek Hy4 与真实的 bash 工具调用。" width="900">
   <br>
   <sub>42 秒 Windows 真机演示 —— 简体中文界面、DeepSeek Hy4 与一次真实的 <code>bash</code> 工具调用。<a href="docs/assets/demo.mp4">下载原始 MP4（6.5 MB）</a></sub>
 </p>
@@ -42,6 +42,7 @@ Freehand 得分最高、成本最低，平均耗时也最短（[结果](#结果)
 ## 动态
 
 - **[2026.12]** 🪟 新增原生 Windows x64 构建：NSIS 安装包、便携 zip、独立 CLI，并接入 GitHub Actions 自动跟随上游更新。
+- **[2026.12]** 基于上游 `50ffa884` 构建 **v0.1.5 Preview** —— 终端控制序列加固、`~/.freehand` 私有化与上下文兜底摘要。
 - **[2026.12]** 基于上游 `114545c` 构建 **v0.1.4 Preview** —— 安全更新 + ACP 会话。
 - **[2026.12]** 📄 上游发布 [Freehand 论文](https://arxiv.org/abs/2612.02442)，并在 [PyPI](https://pypi.org/project/freehand-ai/) 开源 `freehand-ai`。
 
@@ -53,14 +54,14 @@ Freehand 得分最高、成本最低，平均耗时也最短（[结果](#结果)
 
 | 文件 | 大小 | 说明 |
 |---|---|---|
-| `Freehand-0.1.4-win-x64.exe` | 139 MB | NSIS 安装包，装到 `%LOCALAPPDATA%\Programs\Freehand`，带卸载程序 |
-| `Freehand-0.1.4-win-x64.zip` | 173 MB | 便携版，解压即用 |
-| `Freehand-CLI-0.1.4-win-x64.zip` | 26 MB | 纯命令行版 `freehand.exe` |
+| `Freehand-0.1.5-win-x64.exe` | 139 MB | NSIS 安装包，装到 `%LOCALAPPDATA%\Programs\Freehand`，带卸载程序 |
+| `Freehand-0.1.5-win-x64.zip` | 173 MB | 便携版，解压即用 |
+| `Freehand-CLI-0.1.5-win-x64.zip` | 26 MB | 纯命令行版 `freehand.exe` |
 
 用 SHA-256 校验。权威校验和随每次 Release 发布，见 [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/latest/download/SHA256SUMS.txt)（每次自动构建都会重新生成）：
 
 ```powershell
-Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
+Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
 # 结果与同一 Release 中的 SHA256SUMS.txt 对照即可。
 ```
 
@@ -70,7 +71,7 @@ Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
 
 ### 终端
 
-解压 `Freehand-CLI-0.1.4-win-x64.zip`，保持整个 `freehand\` 目录完整（PyInstaller onedir 结构，`freehand.exe` 与 `_internal\` 不能分开）：
+解压 `Freehand-CLI-0.1.5-win-x64.zip`，保持整个 `freehand\` 目录完整（PyInstaller onedir 结构，`freehand.exe` 与 `_internal\` 不能分开）：
 
 ```powershell
 cd path\to\freehand
@@ -94,7 +95,7 @@ cd your\project
 
 桌面应用是可选的：文件、改动、Git 和终端都在对话旁边，并且与终端版共用同一套会话和设置，在一边开始的会话可以在另一边继续。
 
-解压 `Freehand-0.1.4-win-x64.zip`，双击 `Freehand.exe`。因为未签名，SmartScreen 会提示，请选「更多信息 → 仍要运行」。
+解压 `Freehand-0.1.5-win-x64.zip`，双击 `Freehand.exe`。因为未签名，SmartScreen 会提示，请选「更多信息 → 仍要运行」。
 
 登录可在应用内完成，或使用 `freehand.exe login`。更多说明见[上游桌面文档](https://github.com/microsoft/FreeHand/blob/main/desktop/README.md)（英文）。
 
@@ -111,7 +112,7 @@ cd your\project
 </p>
 
 <p align="center">
-  <img src="docs/assets/zh-ui-settings-about.png" width="900" alt="Freehand Windows 中文设置 - 关于：Freehand 0.1.4、文件位置与本机服务状态。">
+  <img src="docs/assets/zh-ui-settings-about.png" width="900" alt="Freehand Windows 中文设置 - 关于：Freehand 0.1.5、文件位置与本机服务状态。">
 </p>
 
 ## 功能截图
