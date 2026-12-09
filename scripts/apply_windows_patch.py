@@ -20,6 +20,11 @@ parts that do not need a POSIX kernel are kept working:
 * ``os.killpg`` (absent on Windows) becomes a process-tree kill through ``taskkill /T /F``;
 * ``signal.SIGKILL`` / ``SIGHUP`` (absent on Windows) are mapped to ``SIGTERM`` so that call sites referencing them
   do not raise ``AttributeError`` before the kill ever happens;
+* ``os.getuid()`` (absent on Windows) returns a stable placeholder so the 0.1.5 private-home check in
+  ``runtime/auth.py`` does not crash; Windows files have no POSIX owner, so the ownership test evaluates false and
+  no ``chmod`` is attempted;
+* stdout/stderr are reconfigured to UTF-8 so status glyphs (e.g. ``✗`` in ``doctor``) do not raise
+  ``UnicodeEncodeError`` under the default Windows console code page;
 * ``fcntl``-based advisory locks are already guarded by the call sites (``fcntl is None``), so nothing is done here.
 
 This is a stopgap for the Windows preview build, not a port: the agent's bash tool still needs a real bash
@@ -30,6 +35,7 @@ from __future__ import annotations
 import os
 import signal
 import subprocess
+import sys
 
 
 def _kill_tree(pid: int, sig: int) -> None:  # noqa: ARG001 - sig is POSIX-only; Windows kills the tree outright
@@ -40,6 +46,32 @@ def _kill_tree(pid: int, sig: int) -> None:  # noqa: ARG001 - sig is POSIX-only;
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
 
+def _getuid() -> int:
+    """Stand-in for ``os.getuid`` on Windows, which has no POSIX user ids.
+
+    Returns the current process id: a stable, non-zero value for the lifetime of the process. The 0.1.5 private-home
+    logic compares it with ``path.stat().st_uid`` before calling ``chmod``; on Windows that comparison is false, so
+    no POSIX permission change is attempted.
+    """
+    return os.getpid()
+
+
+def _force_utf8_streams() -> None:
+    """Use UTF-8 for console output even when the Windows code page is not UTF-8.
+
+    Freehand prints status glyphs such as ``✗``; under the default cp1252 console these raise ``UnicodeEncodeError``
+    and crash commands like ``doctor``. ``reconfigure`` is a no-op when the stream is redirected to a pipe that is
+    already UTF-8.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def install() -> None:
     if os.name != "nt":
         return
@@ -48,6 +80,9 @@ def install() -> None:
             setattr(signal, name, signal.SIGTERM)
     if not hasattr(os, "killpg"):
         os.killpg = _kill_tree  # type: ignore[attr-defined]
+    if not hasattr(os, "getuid"):
+        os.getuid = _getuid  # type: ignore[attr-defined]
+    _force_utf8_streams()
 '''
 
 patch_log: list[str] = []
