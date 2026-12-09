@@ -1,6 +1,6 @@
-## Freehand 0.1.4 Preview — Windows x64（非官方移植）
+## Freehand 0.1.5 Preview — Windows x64（非官方移植）
 
-基于 [microsoft/FreeHand](https://github.com/microsoft/FreeHand) `v0.1.4 Preview`（上游 commit [`114545c`](https://github.com/microsoft/FreeHand/commit/114545c3dfeaaa4c89a002c44178c88658ffd7d1)）编译的 **Windows x64 原生版本**。由 GitHub Actions 在 `windows-latest` 上原生构建，不是 Wine 交叉编译。
+基于 [microsoft/FreeHand](https://github.com/microsoft/FreeHand) `v0.1.5 Preview`（上游 commit [`50ffa884`](https://github.com/microsoft/FreeHand/commit/50ffa8842478ff61982d1b2b543fe8486412566c)）编译的 **Windows x64 原生版本**。由 GitHub Actions 在 `windows-latest` 上原生构建，不是 Wine 交叉编译。
 
 > ⚠️ 这是**非官方移植**。上游官方仅支持 macOS / Linux，Windows 支持由本仓库提供。
 
@@ -8,41 +8,39 @@
 
 | 文件 | 说明 | 大小 | SHA-256 |
 |---|---|---|---|
-| [`Freehand-0.1.4-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.4/Freehand-0.1.4-win-x64.exe) | NSIS 安装包 | 140 MiB | `7b6c47d394c66f1297dea793113c781e5e2ce98167971cce5d6d9d75eca4f495` |
-| [`Freehand-0.1.4-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.4/Freehand-0.1.4-win-x64.zip) | 便携版，解压即用 | 174 MiB | `9f5b282fd7c04ca8b5d4bcf6f01eda9496c1b06f389606cbb94977780e6ffcd9` |
-| [`Freehand-CLI-0.1.4-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.4/Freehand-CLI-0.1.4-win-x64.zip) | 独立命令行版 | 26 MiB | `0833a7e02b9253f1ae860e7c9ce89e748a282248b9ddbdf376db38726c295ed6` |
-| [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.4/SHA256SUMS.txt) | 校验清单 | 286 B | — |
+| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS 安装包 | 140 MiB | `5d3e26c63c53ce9de3ce186145770a90a20f0c10599bf89b61b610bcfeea4a71` |
+| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | 便携版，解压即用 | 174 MiB | `9b76e1e2a917d46a69b21be1b3cc2c728d8b31c61ae02f757ded87ba4e3d7145` |
+| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | 独立命令行版 | 26 MiB | `4fa41525d41ad2ce565f6b7a641297dfd369ba2ecfc6ad3402b04aa945e10560` |
+| [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/SHA256SUMS.txt) | 校验清单 | 286 B | — |
 
-### v0.1.4 主要变化
+### v0.1.5 主要变化
 
-- **安全修复**：`freehand web` 的 token 不再放进 cookie，改为页面存储 + header 传递；`freehand doctor` 隐藏代理密码。
-- **ACP 会话**：新增 `freehand acp`，支持 Agent Client Protocol v1，可在编辑器中直接调用 Freehand。
-- **桌面端**：bundled CLI 现在能正确启动 MCP worker。
-- **其他修复**：Copilot 登录、模型列表 User-Agent、并行工具结果、undo/rewind、图片预览、数学渲染等。
+- **终端控制序列加固**：终端界面在显示模型回复、推理、命令及其输出前移除控制序列。此前文件、`cat` 打印的内容、网页或回复本身可能清屏、覆盖界面或改写剪贴板——上游建议所有终端用户升级。
+- **私有家目录**：`~/.freehand`（或 `FREEHAND_HOME`）以 0700 权限创建，旧版本遗留的宽松权限目录首次使用时自动收紧。此前会话与日志是明文，同机其他账户可读。
+- **兜底摘要**：关闭自动摘要后，仅在上下文即将装不下（或服务报告溢出）时做一次摘要，而不是以 *context full* 结束；自己管理上下文的模型不会触发。
+- **修复**：终端鼠标复制保留原文；不区分大小写的驱动器上撤销仅改大小写的重命名；残留 `index.lock` 不再永久关闭 `/undo`；崩溃的持久化 MCP 服务下次调用重启，超时改为单行错误；`send_reasoning` 配置对新会话生效。
 
 ### Windows 移植做了什么
 
-最小改动适配，共 6 个文件（+73 / −13），补丁见 [`freehand-windows-014.patch`](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/freehand-windows-014.patch)：
+最小改动适配，共 6 个文件（+73 / −13），由幂等脚本 `scripts/apply_windows_patch.py` 应用（在 0.1.5 源码上 8 个锚点全部命中，二次运行全部 skip）：
 
 - 新增 `src/freehand/_win.py`：补齐 `SIGKILL/SIGHUP/SIGWINCH`，用 `taskkill /F /T` 实现 `os.killpg`
 - `cli.py`：解除 `win32` 硬拦截，缺少 `bash` 时告警而不是直接退出
-- `runtime/agent.py`：Windows 默认工作目录用 `.` 而非 `/app`
+- `runtime/agent.py`：Windows 默认工作目录用 `.` 而非 `/app`（上游 0.1.5 对 agent.py 的改动在 `compact_context` / `run_turn`，与本改动不重叠）
 - `desktop/main.js`、`desktop/package.json`：内置 CLI 查找 `freehand.exe`，新增 NSIS + zip 构建目标
 
 ### 快速开始
 
 1. 安装 [Git for Windows](https://git-scm.com/download/win)（或 WSL），确保 `where bash` 能找到 `bash`。agent 的工具调用依赖它；只聊天不执行命令可以跳过。
-2. 双击 `Freehand-0.1.4-win-x64.exe` 安装，或解压便携版 zip 后运行 `Freehand.exe`。
+2. 双击 `Freehand-0.1.5-win-x64.exe` 安装，或解压便携版 zip 后运行 `Freehand.exe`。
 3. 首次启动可选择语言，界面支持**简体中文**，登录模型服务商即可使用。
 4. 独立 CLI：运行 `freehand.exe --help` 查看全部子命令。
 
 ### 校验
 
-下载后可用 PowerShell 核对：
-
 ```powershell
-Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
-# 期望: 9f5b282fd7c04ca8b5d4bcf6f01eda9496c1b06f389606cbb94977780e6ffcd9
+Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
+# 期望: 9b76e1e2a917d46a69b21be1b3cc2c728d8b31c61ae02f757ded87ba4e3d7145
 ```
 
 ### 已知限制
@@ -60,17 +58,17 @@ Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
 
 - [README（简体中文）](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/README.zh-CN.md)
 - [README（English）](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/README.md)
-- [Windows 构建说明](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/Freehand-0.1.4-Windows-%E6%9E%84%E5%BB%BA%E8%AF%B4%E6%98%8E.md)
-- [上游 v0.1.4 发布说明](https://github.com/microsoft/FreeHand/blob/main/docs/releases/0.1.4.md)
+- [Windows 构建说明](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/Freehand-0.1.5-Windows-%E6%9E%84%E5%BB%BA%E8%AF%B4%E6%98%8E.md)
+- [上游 v0.1.5 发布说明](https://github.com/microsoft/FreeHand/blob/v0.1.5/docs/releases/0.1.5.md)
 
 ---
 
 <details>
 <summary>🇬🇧 English</summary>
 
-## Freehand 0.1.4 Preview — Windows x64 (Unofficial Port)
+## Freehand 0.1.5 Preview — Windows x64 (Unofficial Port)
 
-A native **Windows x64** build compiled from [microsoft/FreeHand](https://github.com/microsoft/FreeHand) `v0.1.4 Preview` (upstream commit [`114545c`](https://github.com/microsoft/FreeHand/commit/114545c3dfeaaa4c89a002c44178c88658ffd7d1)). Built natively on `windows-latest` with GitHub Actions — not cross-compiled with Wine.
+A native **Windows x64** build compiled from [microsoft/FreeHand](https://github.com/microsoft/FreeHand) `v0.1.5 Preview` (upstream commit [`50ffa884`](https://github.com/microsoft/FreeHand/commit/50ffa8842478ff61982d1b2b543fe8486412566c)). Built natively on `windows-latest` with GitHub Actions — not cross-compiled with Wine.
 
 > ⚠️ This is an **unofficial port**. Upstream officially supports only macOS / Linux; Windows support is provided by this repository.
 
@@ -78,41 +76,39 @@ A native **Windows x64** build compiled from [microsoft/FreeHand](https://github
 
 | File | Description | Size | SHA-256 |
 |---|---|---|---|
-| [`Freehand-0.1.4-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.4/Freehand-0.1.4-win-x64.exe) | NSIS installer | 140 MiB | `7b6c47d394c66f1297dea793113c781e5e2ce98167971cce5d6d9d75eca4f495` |
-| [`Freehand-0.1.4-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.4/Freehand-0.1.4-win-x64.zip) | Portable build, unzip and run | 174 MiB | `9f5b282fd7c04ca8b5d4bcf6f01eda9496c1b06f389606cbb94977780e6ffcd9` |
-| [`Freehand-CLI-0.1.4-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.4/Freehand-CLI-0.1.4-win-x64.zip) | Standalone CLI only | 26 MiB | `0833a7e02b9253f1ae860e7c9ce89e748a282248b9ddbdf376db38726c295ed6` |
-| [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.4/SHA256SUMS.txt) | Checksum manifest | 286 B | — |
+| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS installer | 140 MiB | `5d3e26c63c53ce9de3ce186145770a90a20f0c10599bf89b61b610bcfeea4a71` |
+| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | Portable build, unzip and run | 174 MiB | `9b76e1e2a917d46a69b21be1b3cc2c728d8b31c61ae02f757ded87ba4e3d7145` |
+| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | Standalone CLI only | 26 MiB | `4fa41525d41ad2ce565f6b7a641297dfd369ba2ecfc6ad3402b04aa945e10560` |
+| [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/SHA256SUMS.txt) | Checksum manifest | 286 B | — |
 
-### What's new in v0.1.4
+### What's new in v0.1.5
 
-- **Security**: `freehand web` no longer puts its token in a cookie; it uses page storage + a header instead. `freehand doctor` now hides proxy passwords.
-- **ACP sessions**: new `freehand acp` command implements Agent Client Protocol v1, so Freehand can run directly from an editor.
-- **Desktop**: the bundled CLI now starts the MCP worker correctly.
-- **Other fixes**: Copilot login, model-list User-Agent, parallel tool results, undo/rewind, image previews, math rendering, and more.
+- **Terminal control sequences**: the terminal interface strips control sequences from model replies, reasoning, commands and command output before display. Written raw, a file printed by `cat`, a page the model read, or the reply itself could clear the screen, overdraw the interface or set the clipboard — upstream recommends all terminal users upgrade.
+- **Private home directory**: `~/.freehand` (or `FREEHAND_HOME`) is created with mode 0700, and a directory left open by an earlier version is tightened on first use. Sessions and logs were plain text readable by other local accounts.
+- **Last-resort summary**: with automatic summaries off, Freehand summarizes once only when the context would no longer fit (or the service reports overflow), instead of ending the turn as *context full*. Models that manage their own context never reach it.
+- **Fixes**: mouse copy preserves text as written; undo of a case-only rename on case-insensitive drives; a leftover `index.lock` no longer disables `/undo`; a crashed persistent MCP server restarts on the next call and timeouts are single-line errors; `send_reasoning` reaches new sessions.
 
 ### What the Windows port changes
 
-A minimal adaptation: 6 files (+73 / −13). See [`freehand-windows-014.patch`](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/freehand-windows-014.patch):
+A minimal adaptation: 6 files (+73 / −13), applied by the idempotent `scripts/apply_windows_patch.py` (all 8 anchors matched on 0.1.5 source; a second run skips everything):
 
 - Added `src/freehand/_win.py`: restores `SIGKILL/SIGHUP/SIGWINCH` and implements `os.killpg` via `taskkill /F /T`
 - `cli.py`: removed the `win32` hard block; warns instead of exiting when `bash` is missing
-- `runtime/agent.py`: uses `.` rather than `/app` as the default Windows working directory
+- `runtime/agent.py`: uses `.` rather than `/app` as the default Windows working directory (upstream's 0.1.5 edits to agent.py are in `compact_context` / `run_turn`, no overlap)
 - `desktop/main.js` and `desktop/package.json`: look for the bundled `freehand.exe` and add NSIS + zip build targets
 
 ### Quick start
 
 1. Install [Git for Windows](https://git-scm.com/download/win) (or WSL) and make sure `where bash` resolves. The agent's tool calls depend on it; chat-only use can skip this.
-2. Run `Freehand-0.1.4-win-x64.exe` to install, or unzip the portable build and run `Freehand.exe`.
+2. Run `Freehand-0.1.5-win-x64.exe` to install, or unzip the portable build and run `Freehand.exe`.
 3. Choose your language on first launch — the interface supports **Simplified Chinese**. Sign in to a model provider and you are ready.
 4. Standalone CLI: run `freehand.exe --help` for all subcommands.
 
 ### Verify
 
-Check the download in PowerShell:
-
 ```powershell
-Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
-# expected: 9f5b282fd7c04ca8b5d4bcf6f01eda9496c1b06f389606cbb94977780e6ffcd9
+Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
+# expected: 9b76e1e2a917d46a69b21be1b3cc2c728d8b31c61ae02f757ded87ba4e3d7145
 ```
 
 ### Known limitations
@@ -130,7 +126,7 @@ GitHub Actions polls upstream every 6 hours. When a new commit appears, it syncs
 
 - [README (简体中文)](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/README.zh-CN.md)
 - [README (English)](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/README.md)
-- [Windows build notes](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/Freehand-0.1.4-Windows-%E6%9E%84%E5%BB%BA%E8%AF%B4%E6%98%8E.md)
-- [Upstream v0.1.4 release notes](https://github.com/microsoft/FreeHand/blob/main/docs/releases/0.1.4.md)
+- [Windows build notes](https://github.com/jangviktor-web/FreeHand-Windows/blob/main/Freehand-0.1.5-Windows-%E6%9E%84%E5%BB%BA%E8%AF%B4%E6%98%8E.md)
+- [Upstream v0.1.5 release notes](https://github.com/microsoft/FreeHand/blob/v0.1.5/docs/releases/0.1.5.md)
 
 </details>
