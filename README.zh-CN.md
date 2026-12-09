@@ -57,11 +57,13 @@ Freehand 给前沿模型约 200 字的运行时描述、一个 `bash` 工具，�
 | `Freehand-0.1.4-win-x64.zip` | 173 MB | 便携版，解压后运行 `Freehand.exe` |
 | `Freehand-CLI-0.1.4-win-x64.zip` | 26 MB | 纯命令行版 —— `freehand.exe` + `_internal\` |
 
-用 SHA-256 校验（见 [SHA256SUMS.txt](SHA256SUMS.txt)）：
+用 SHA-256 校验。权威校验和随每次 Release 一起发布，见
+[`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/latest/download/SHA256SUMS.txt)
+（每次自动构建都会重新生成）：
 
 ```powershell
 Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
-# 期望: 7202e0b9c8d1c19389ddc35646b4f3187c5ed47a930ed1245476f38dc4e3e536
+# 结果与同一 Release 中的 SHA256SUMS.txt 对照即可。
 ```
 
 > **需要 Git for Windows** 来提供 agent 命令依赖的 `bash`。安装 [Git for Windows](https://git-scm.com/download/win) 并确认 `where bash` 能找到。没有它也能聊天，但模型无法执行命令。

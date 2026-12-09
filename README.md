@@ -57,11 +57,13 @@ Download from [GitHub Releases](https://github.com/jangviktor-web/FreeHand-Windo
 | `Freehand-0.1.4-win-x64.zip` | 173 MB | Portable build — unzip and run `Freehand.exe` |
 | `Freehand-CLI-0.1.4-win-x64.zip` | 26 MB | CLI only — `freehand.exe` + `_internal\` |
 
-Verify with SHA-256 (see [SHA256SUMS.txt](SHA256SUMS.txt)):
+Verify with SHA-256. The authoritative checksums ship with each Release as
+[`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/latest/download/SHA256SUMS.txt)
+(and are regenerated on every automated build):
 
 ```powershell
 Get-FileHash .\Freehand-0.1.4-win-x64.zip -Algorithm SHA256
-# 7202e0b9c8d1c19389ddc35646b4f3187c5ed47a930ed1245476f38dc4e3e536
+# Compare the result with the SHA256SUMS.txt from the same Release.
 ```
 
 > **Requires Git for Windows** for the `bash` tool that agent commands run through. Install [Git for Windows](https://git-scm.com/download/win) and make sure `where bash` resolves. Without it you can still chat, but the model cannot execute commands.
