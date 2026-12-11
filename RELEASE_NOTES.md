@@ -8,9 +8,9 @@
 
 | 文件 | 说明 | 大小 | SHA-256 |
 |---|---|---|---|
-| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS 安装包 | 140 MiB | `1283b0755bd8120c1b1c3197c70ca568205f0120459d59984eeb2893cabac728` |
-| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | 便携版，解压即用 | 174 MiB | `a826ce2d01bc7151aa5d6318496f55933eed35a45af7a0fe0e29a8bccc453db1` |
-| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | 独立命令行版 | 26 MiB | `fe22655cc1b4923ad415c6dd92feb0e49eca670eae2bbf0de35e82ccaac534eb` |
+| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS 安装包 | 140 MiB | `ab645cdee82c7047285de09ae8360438117fdec1a104c8c3277b1825b07f17bd` |
+| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | 便携版，解压即用 | 174 MiB | `62a6c58fc82b1cf2acb1cc3f84e15381bc5eaee14116dacc7fe02f86f79020ff` |
+| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | 独立命令行版 | 26 MiB | `61bfb21a5fd3a2a73d8f294ebc61a560ca99832a2b8bcb624cfb685b68886f22` |
 | [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/SHA256SUMS.txt) | 校验清单 | 286 B | — |
 
 ### v0.1.5 主要变化
@@ -42,7 +42,7 @@
 
 ```powershell
 Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
-# 期望: a826ce2d01bc7151aa5d6318496f55933eed35a45af7a0fe0e29a8bccc453db1
+# 期望: 62a6c58fc82b1cf2acb1cc3f84e15381bc5eaee14116dacc7fe02f86f79020ff
 ```
 
 ### 已知限制
@@ -78,9 +78,9 @@ A native **Windows x64** build compiled from [microsoft/FreeHand](https://github
 
 | File | Description | Size | SHA-256 |
 |---|---|---|---|
-| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS installer | 140 MiB | `1283b0755bd8120c1b1c3197c70ca568205f0120459d59984eeb2893cabac728` |
-| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | Portable build, unzip and run | 174 MiB | `a826ce2d01bc7151aa5d6318496f55933eed35a45af7a0fe0e29a8bccc453db1` |
-| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | Standalone CLI only | 26 MiB | `fe22655cc1b4923ad415c6dd92feb0e49eca670eae2bbf0de35e82ccaac534eb` |
+| [`Freehand-0.1.5-win-x64.exe`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.exe) | NSIS installer | 140 MiB | `ab645cdee82c7047285de09ae8360438117fdec1a104c8c3277b1825b07f17bd` |
+| [`Freehand-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-0.1.5-win-x64.zip) | Portable build, unzip and run | 174 MiB | `62a6c58fc82b1cf2acb1cc3f84e15381bc5eaee14116dacc7fe02f86f79020ff` |
+| [`Freehand-CLI-0.1.5-win-x64.zip`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/Freehand-CLI-0.1.5-win-x64.zip) | Standalone CLI only | 26 MiB | `61bfb21a5fd3a2a73d8f294ebc61a560ca99832a2b8bcb624cfb685b68886f22` |
 | [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/download/v0.1.5/SHA256SUMS.txt) | Checksum manifest | 286 B | — |
 
 ### What's new in v0.1.5
@@ -112,7 +112,7 @@ A minimal adaptation: 6 files (+73 / −13), applied by the idempotent `scripts/
 
 ```powershell
 Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
-# expected: a826ce2d01bc7151aa5d6318496f55933eed35a45af7a0fe0e29a8bccc453db1
+# expected: 62a6c58fc82b1cf2acb1cc3f84e15381bc5eaee14116dacc7fe02f86f79020ff
 ```
 
 ### Known limitations

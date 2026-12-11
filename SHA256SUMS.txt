@@ -1,3 +1,3 @@
-1283b0755bd8120c1b1c3197c70ca568205f0120459d59984eeb2893cabac728  Freehand-0.1.5-win-x64.exe
-a826ce2d01bc7151aa5d6318496f55933eed35a45af7a0fe0e29a8bccc453db1  Freehand-0.1.5-win-x64.zip
-fe22655cc1b4923ad415c6dd92feb0e49eca670eae2bbf0de35e82ccaac534eb  Freehand-CLI-0.1.5-win-x64.zip
+ab645cdee82c7047285de09ae8360438117fdec1a104c8c3277b1825b07f17bd  Freehand-0.1.5-win-x64.exe
+62a6c58fc82b1cf2acb1cc3f84e15381bc5eaee14116dacc7fe02f86f79020ff  Freehand-0.1.5-win-x64.zip
+61bfb21a5fd3a2a73d8f294ebc61a560ca99832a2b8bcb624cfb685b68886f22  Freehand-CLI-0.1.5-win-x64.zip
