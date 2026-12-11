@@ -40,7 +40,7 @@ This Windows build ships a native `freehand.exe` CLI and an Electron desktop app
 ## News
 
 - **[2026.12]** 🪟 Added native Windows x64 builds: NSIS installer, portable zip, standalone CLI, plus GitHub Actions that follow upstream automatically.
-- **[2026.12]** Built **v0.1.5 Preview** from upstream commit `50ffa884` — terminal control-sequence hardening, private `~/.freehand`, and a last-resort context summary.
+- **[2026.12]** Built **v0.1.5 Preview** from upstream commit `c6cf586` — provider API keys stay with their own service, plus fixes for transcript edits, stalled streams and session locks.
 - **[2026.12]** Built **v0.1.4 Preview** from upstream commit `114545c` — security update + ACP sessions.
 - **[2026.12]** 📄 Upstream released the [Freehand paper](https://arxiv.org/abs/2612.02442) and open-sourced `freehand-ai` on [PyPI](https://pypi.org/project/freehand-ai/).
 - 📜 Full version history: [Changelog](#changelog).
@@ -225,7 +225,7 @@ Issues and PRs are welcome — especially fixes when an upstream change breaks a
 
 Releases here track upstream and layer on a minimal Windows adaptation. Only Windows-relevant changes are listed below; for the full upstream history see [CHANGELOG.md](https://github.com/microsoft/FreeHand/blob/main/CHANGELOG.md).
 
-### v0.1.5 (current) — upstream `50ffa884`
+### v0.1.5 (current) — upstream `c6cf586`
 
 **Upstream**
 
@@ -233,6 +233,8 @@ Releases here track upstream and layer on a minimal Windows adaptation. Only Win
 - 🔒 Private home directory: `~/.freehand` (or `FREEHAND_HOME`) is created with mode 0700, and directories left open by an earlier version are tightened on first use.
 - Last-resort summary: with automatic summaries off, Freehand summarizes once only when the context would no longer fit, instead of ending the turn as *context full*.
 - Fixes: mouse-copy keeps text as written, undo of a case-only rename, leftover `index.lock`, crashed persistent MCP servers restart with single-line timeouts, and `send_reasoning` reaches new sessions.
+- 🔒 **API keys stay with their service**: a session with its own `api_base` (a gateway, proxy or local server) no longer falls back to `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` and leaks a key to an address it was not issued for.
+- Fixes after the v0.1.5 tag: Chat requests stay valid after transcript edits; streams carrying only keep-alives time out; headless mode reads `workdir` from `config.json`; a stopped turn is tidied while the session lock is held.
 
 **Windows port** (found by real runtime testing)
 

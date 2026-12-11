@@ -65,7 +65,28 @@ jobs:
           [ -f "$SYNC_FILE" ] && OLD=$(tr -d '[:space:]' < "$SYNC_FILE")
           echo "Recorded: $OLD"
           echo "Upstream: $NEW"
-          if [ "$NEW" != "$OLD" ] || [ "${{ inputs.force }}" = "true" ]; then
+
+          # A build can fail AFTER sync has already advanced $SYNC_FILE (e.g. an
+          # electron-builder CDN 504). Without this check the next run sees no
+          # source change and skips forever, leaving stale assets on the Release.
+          # The build job publishes BUILD-INFO.txt recording the SHA it actually
+          # built; if that is missing or behind the recorded SHA, rebuild.
+          need_build=false
+          if [ "$NEW" != "$OLD" ]; then
+            need_build=true
+          elif [ "${{ inputs.force }}" = "true" ]; then
+            need_build=true
+          else
+            info_url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VER/BUILD-INFO.txt"
+            built_sha=$(curl -fsSL "$info_url" 2>/dev/null | sed -n 's/^upstream_sha=//p' | head -1 || true)
+            echo "Release build SHA: ${built_sha:-<missing>}"
+            if [ -z "$built_sha" ] || [ "$built_sha" != "$OLD" ]; then
+              echo "Release assets stale or missing -> rebuild required"
+              need_build=true
+            fi
+          fi
+
+          if [ "$need_build" = "true" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -167,6 +188,11 @@ jobs:
           SHA: ${{ needs.sync.outputs.upstream_sha }}
         run: |
           $tag = $env:TAG
+          # Marker recording exactly which upstream SHA produced these assets.
+          # The sync job reads it to detect a build that failed after sync had
+          # already advanced .upstream-commit (e.g. a transient CDN 504).
+          "upstream_sha=$($env:SHA)`nversion=$($env:VERSION)`nbuilt_at=$((Get-Date).ToUniversalTime().ToString('o'))" |
+            Set-Content dist/BUILD-INFO.txt -Encoding utf8
           $notes = @"
           Unofficial Windows x64 build of microsoft/FreeHand v$($env:VERSION) (upstream commit $($env:SHA)).
 
@@ -178,8 +204,8 @@ jobs:
           "@
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag dist\*.exe dist\*.zip dist\SHA256SUMS.txt --clobber
+            gh release upload $tag dist\*.exe dist\*.zip dist\SHA256SUMS.txt dist\BUILD-INFO.txt --clobber
           } else {
             gh release create $tag --title "Freehand $($env:VERSION) — Windows x64 (unofficial)" `
-              --notes $notes --prerelease dist\*.exe dist\*.zip dist\SHA256SUMS.txt
+              --notes $notes --prerelease dist\*.exe dist\*.zip dist\SHA256SUMS.txt dist\BUILD-INFO.txt
           }

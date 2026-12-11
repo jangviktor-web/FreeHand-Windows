@@ -42,7 +42,7 @@ Freehand 得分最高、成本最低，平均耗时也最短（[结果](#结果)
 ## 动态
 
 - **[2026.12]** 🪟 新增原生 Windows x64 构建：NSIS 安装包、便携 zip、独立 CLI，并接入 GitHub Actions 自动跟随上游更新。
-- **[2026.12]** 基于上游 `50ffa884` 构建 **v0.1.5 Preview** —— 终端控制序列加固、`~/.freehand` 私有化与上下文兜底摘要。
+- **[2026.12]** 基于上游 `c6cf586` 构建 **v0.1.5 Preview** —— 服务商 API key 不再错发给其他地址，并修复会话记录编辑、停滞流与会话锁问题。
 - **[2026.12]** 基于上游 `114545c` 构建 **v0.1.4 Preview** —— 安全更新 + ACP 会话。
 - **[2026.12]** 📄 上游发布 [Freehand 论文](https://arxiv.org/abs/2612.02442)，并在 [PyPI](https://pypi.org/project/freehand-ai/) 开源 `freehand-ai`。
 - 📜 完整版本历史见[更新日志](#更新日志)。
@@ -227,7 +227,7 @@ Freehand 属于微软研究院的 [AgentOpt 系列](https://microsoft.github.io/
 
 本仓库版本跟随上游并叠加最小 Windows 适配。下面只列与 Windows 包直接相关的变化；上游完整变更见 [CHANGELOG.md](https://github.com/microsoft/FreeHand/blob/main/CHANGELOG.md)。
 
-### v0.1.5（当前）— 上游 `50ffa884`
+### v0.1.5（当前）— 上游 `c6cf586`
 
 **上游变化**
 
@@ -235,6 +235,8 @@ Freehand 属于微软研究院的 [AgentOpt 系列](https://microsoft.github.io/
 - 🔒 私有家目录：`~/.freehand`（或 `FREEHAND_HOME`）以 0700 创建，旧版本遗留的宽松权限目录首次使用时自动收紧。
 - 兜底摘要：关闭自动摘要后，仅在上下文即将装不下时摘要一次，而不是以 *context full* 结束回合。
 - 修复：终端鼠标复制保留原文、大小写重命名的撤销、残留 `index.lock`、崩溃的持久化 MCP 服务重启且超时改为单行错误、`send_reasoning` 对新会话生效。
+- 🔒 **API key 只发给对应服务**：自带 `api_base` 的会话（网关、代理或本地服务）不再回退到 `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`，避免密钥被发到非签发地址。
+- v0.1.5 tag 之后的修复：编辑会话记录后 Chat 请求仍有效；只有 keep-alive 的流会超时；headless 模式从 `config.json` 读取 `workdir`；停止的回合在会话锁内清理。
 
 **Windows 移植修复**（实测发现）
 

@@ -1,6 +1,6 @@
 ## Freehand 0.1.5 Preview — Windows x64（非官方移植）
 
-基于 [microsoft/FreeHand](https://github.com/microsoft/FreeHand) `v0.1.5 Preview`（上游 commit [`50ffa884`](https://github.com/microsoft/FreeHand/commit/50ffa8842478ff61982d1b2b543fe8486412566c)）编译的 **Windows x64 原生版本**。由 GitHub Actions 在 `windows-latest` 上原生构建，不是 Wine 交叉编译。
+基于 [microsoft/FreeHand](https://github.com/microsoft/FreeHand) `v0.1.5 Preview`（上游 commit [`c6cf586`](https://github.com/microsoft/FreeHand/commit/c6cf586ae2cf9819b6ac9084a6e5b9c9339fef23)）编译的 **Windows x64 原生版本**。由 GitHub Actions 在 `windows-latest` 上原生构建，不是 Wine 交叉编译。
 
 > ⚠️ 这是**非官方移植**。上游官方仅支持 macOS / Linux，Windows 支持由本仓库提供。
 
@@ -19,6 +19,8 @@
 - **私有家目录**：`~/.freehand`（或 `FREEHAND_HOME`）以 0700 权限创建，旧版本遗留的宽松权限目录首次使用时自动收紧。此前会话与日志是明文，同机其他账户可读。
 - **兜底摘要**：关闭自动摘要后，仅在上下文即将装不下（或服务报告溢出）时做一次摘要，而不是以 *context full* 结束；自己管理上下文的模型不会触发。
 - **修复**：终端鼠标复制保留原文；不区分大小写的驱动器上撤销仅改大小写的重命名；残留 `index.lock` 不再永久关闭 `/undo`；崩溃的持久化 MCP 服务下次调用重启，超时改为单行错误；`send_reasoning` 配置对新会话生效。
+- **API key 只发给对应服务**（v0.1.5 tag 之后）：自带 `api_base` 的会话（网关、代理或本地服务）不再回退到 `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`，避免密钥泄漏到非签发地址。
+- **其他后续修复**：编辑会话记录后 Chat 请求仍有效；只有 keep-alive 的流会超时；headless 模式从 `config.json` 读取 `workdir`；停止的回合在会话锁内清理。
 
 ### Windows 移植做了什么
 
@@ -68,7 +70,7 @@ Get-FileHash .\Freehand-0.1.5-win-x64.zip -Algorithm SHA256
 
 ## Freehand 0.1.5 Preview — Windows x64 (Unofficial Port)
 
-A native **Windows x64** build compiled from [microsoft/FreeHand](https://github.com/microsoft/FreeHand) `v0.1.5 Preview` (upstream commit [`50ffa884`](https://github.com/microsoft/FreeHand/commit/50ffa8842478ff61982d1b2b543fe8486412566c)). Built natively on `windows-latest` with GitHub Actions — not cross-compiled with Wine.
+A native **Windows x64** build compiled from [microsoft/FreeHand](https://github.com/microsoft/FreeHand) `v0.1.5 Preview` (upstream commit [`c6cf586`](https://github.com/microsoft/FreeHand/commit/c6cf586ae2cf9819b6ac9084a6e5b9c9339fef23)). Built natively on `windows-latest` with GitHub Actions — not cross-compiled with Wine.
 
 > ⚠️ This is an **unofficial port**. Upstream officially supports only macOS / Linux; Windows support is provided by this repository.
 
@@ -87,6 +89,8 @@ A native **Windows x64** build compiled from [microsoft/FreeHand](https://github
 - **Private home directory**: `~/.freehand` (or `FREEHAND_HOME`) is created with mode 0700, and a directory left open by an earlier version is tightened on first use. Sessions and logs were plain text readable by other local accounts.
 - **Last-resort summary**: with automatic summaries off, Freehand summarizes once only when the context would no longer fit (or the service reports overflow), instead of ending the turn as *context full*. Models that manage their own context never reach it.
 - **Fixes**: mouse copy preserves text as written; undo of a case-only rename on case-insensitive drives; a leftover `index.lock` no longer disables `/undo`; a crashed persistent MCP server restarts on the next call and timeouts are single-line errors; `send_reasoning` reaches new sessions.
+- **API keys stay with their service** (post-tag): a session with its own `api_base` (gateway, proxy, local server) no longer falls back to `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` and leaks a key to an address it was not issued for.
+- **Other follow-up fixes**: Chat requests stay valid after transcript edits; streams carrying only keep-alives time out; headless mode reads `workdir` from `config.json`; a stopped turn is tidied while the session lock is held.
 
 ### What the Windows port changes
 

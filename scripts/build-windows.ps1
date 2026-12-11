@@ -18,6 +18,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# PowerShell 7.3+ can turn a native non-zero exit into a terminating error. We
+# inspect $LASTEXITCODE inside the retry loop ourselves, so opt out on 7.x; on
+# Windows PowerShell 5.1 assigning this variable is harmless.
+$PSNativeCommandUseErrorActionPreference = $false
 $Source = (Resolve-Path $Source).Path
 $Out = Join-Path (Get-Location) $Out
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
@@ -56,21 +60,46 @@ if (-not (Test-Path $cliExe)) { throw "PyInstaller did not produce $cliExe" }
 & $cliExe --version
 
 # --- 2. Build the desktop app (NSIS installer + portable zip) ----------------
-Write-Host '==> [3/3] electron-builder --win nsis zip --x64'
+# electron-builder downloads tools (electron zip, 7zip, nsis resources) from
+# GitHub/CDN at build time. A transient 504/502 from that CDN must not fail the
+# whole release — retry with a clean dist so a partial artifact from a failed
+# attempt can never be mistaken for a successful build.
+$dist = Join-Path $Source 'desktop/dist'
+Write-Host '==> [3/3] electron-builder --win nsis zip --x64 (up to 3 attempts)'
 Push-Location (Join-Path $Source 'desktop')
 try {
     npm ci
     $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
-    npx electron-builder --win nsis zip --x64 --publish never
+    $built = $false
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        Write-Host "==> electron-builder attempt $attempt/3"
+        if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
+        npx electron-builder --win nsis zip --x64 --publish never
+        $code = $LASTEXITCODE
+
+        $installer = $null
+        $desktopZip = $null
+        if (Test-Path $dist) {
+            $installer = Get-ChildItem -Path $dist -Filter '*.exe' | Select-Object -First 1
+            $desktopZip = Get-ChildItem -Path $dist -Filter '*.zip' | Select-Object -First 1
+        }
+        if ($code -eq 0 -and $installer -and $desktopZip) {
+            Write-Host "==> electron-builder succeeded on attempt $attempt"
+            $built = $true
+            break
+        }
+        Write-Host "==> attempt $attempt failed (exit=$code, exe=$([bool]$installer), zip=$([bool]$desktopZip))"
+        if ($attempt -lt 3) {
+            $wait = 15 * $attempt
+            Write-Host "==> retrying in $wait s..."
+            Start-Sleep -Seconds $wait
+        }
+    }
+    if (-not $built) {
+        throw "electron-builder failed after 3 attempts (network/CDN 504 is transient; check the last error above)"
+    }
 } finally {
     Pop-Location
-}
-
-$dist = Join-Path $Source 'desktop/dist'
-$installer = Get-ChildItem -Path $dist -Filter '*.exe' | Select-Object -First 1
-$desktopZip = Get-ChildItem -Path $dist -Filter '*.zip' | Select-Object -First 1
-if (-not $installer -or -not $desktopZip) {
-    throw "electron-builder did not produce both an .exe and a .zip in $dist"
 }
 
 # --- 3. Package the standalone CLI zip ---------------------------------------

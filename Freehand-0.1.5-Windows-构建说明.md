@@ -1,6 +1,6 @@
 # Freehand 0.1.5 Preview — 非官方 Windows x64 移植版
 
-从 [microsoft/FreeHand](https://github.com/microsoft/FreeHand) 源码 `50ffa8842478ff61982d1b2b543fe8486412566c`（v0.1.5 Preview，2026-12-09）编译。上游官方只支持 macOS / Linux，源码对 `win32` 是硬拦截的，所以这是**最小改动的非官方移植**，不是官方 Windows 版。
+从 [microsoft/FreeHand](https://github.com/microsoft/FreeHand) 源码 `c6cf586ae2cf9819b6ac9084a6e5b9c9339fef23`（v0.1.5 Preview，2026-12-09）编译。上游官方只支持 macOS / Linux，源码对 `win32` 是硬拦截的，所以这是**最小改动的非官方移植**，不是官方 Windows 版。
 
 > 实际交付物由 GitHub Actions 在 `windows-latest` 上原生构建，不是 Wine 交叉编译。校验和以每个 Release 自带的 [`SHA256SUMS.txt`](https://github.com/jangviktor-web/FreeHand-Windows/releases/latest/download/SHA256SUMS.txt) 为准。
 
@@ -17,7 +17,7 @@
 
 ## v0.1.5 相对 v0.1.4 的变化
 
-上游是一个安全与可靠性更新（11 个 commit，详见 [release notes](https://github.com/microsoft/FreeHand/blob/v0.1.5/docs/releases/0.1.5.md)）：
+上游在 v0.1.5 tag 之后又合入 6 个修复 commit（截至 `c6cf586`，详见 [release notes](https://github.com/microsoft/FreeHand/blob/v0.1.5/docs/releases/0.1.5.md)）：
 
 - **终端控制序列**：终端界面在显示模型回复、推理、命令与命令输出前会移除控制序列。此前写进文件再由 `cat` 打印的内容、模型读到的网页或回复本身都可能清屏、覆盖界面或改写剪贴板。上游建议所有终端用户升级。
 - **私有家目录**：`~/.freehand`（或 `FREEHAND_HOME`）以 0700 权限创建，旧版本留下的宽松权限目录首次使用时会自动收紧。此前的会话与日志是明文，同机其他账户可读。
@@ -53,6 +53,8 @@
 |---|---|---|---|
 | 0.1.5 | `freehand doctor` 启动时 Python traceback，`AttributeError: module 'os' has no attribute 'getuid'` | 上游为私有家目录检查新增 `os.getuid()`，未做 Windows 判断（同项目 `mcp.py` 的同类代码却正确用了 `hasattr`） | `_win.install()` 补 `os.getuid()` 占位（返回 PID，使 POSIX owner 判断为 False，跳过 chmod） |
 | 0.1.5 | 输出 `✗` / `✓` 时 `UnicodeEncodeError: 'charmap' codec can't encode character` | Windows 控制台默认 cp1252，无法输出状态符号 | `_win.install()` 将 stdout/stderr 重建为 UTF-8 |
+| 2026-12-10 | 定时构建失败：`electron-builder` 下载 NSIS 资源报 `HTTP 504 Gateway Time-out`，`dist` 里只有 zip 没有 exe | electron-builder 在构建时从 GitHub/CDN 下载工具，偶发网关超时，非代码问题 | `scripts/build-windows.ps1` 对 electron-builder 做最多 3 次重试，每次前清空 `dist`，避免残留产物被误判为成功 |
+| 2026-12-10 | 上述失败后源码已同步到新 commit，但 Release 资产仍是旧的；后续触发因「SHA 无变化」一直跳过，状态卡死 | sync 先于 build 推进 `.upstream-commit`，build 失败后没有回滚机制 | build 成功时上传 `BUILD-INFO.txt` 记录实际构建的 SHA；sync job 检测资产 SHA 落后即自动重建，无需 force |
 
 **自动拦截**：`.github/workflows/build-windows.yml` 在构建后、发布前运行 `scripts/smoke-test.ps1`，在原生 Windows 上实际执行 `--version`、`--help`、`doctor`、`status`，检查退出码与 Python traceback。任何一步失败都会让 workflow 变红并**阻止上传 Release 资产**。以后上游再引入类似不兼容，会在 CI 阶段暴露，而不是等用户反馈。
 
