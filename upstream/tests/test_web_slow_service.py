@@ -105,12 +105,13 @@ def test_a_first_message_shows_it_is_on_its_way_and_says_when_it_was_not_sent(pa
     session.set_trust(tmp_path, True)
     page.eval(HOLD % "path === '/api/sessions' && body")
     written = page.eval("draftKey()")
-    page.eval("input.value = 'First message'; grow(); void send()")
+    note = "log.querySelector('.starting')"
+    assert page.eval(f"input.value = 'First message'; grow(); void send(); !{note}")
     page.wait_for("held.length === 1")
     assert page.eval("input.value") == ""
-    note = "document.querySelector('#outbox .starting')"
-    assert page.eval(f"!$('outbox').hidden && {note}.querySelector('.queue-preview').textContent") == "First message"
-    assert "Starting the conversation" in page.eval(f"{note}.textContent")
+    assert page.eval("!log.querySelector('.welcome') && $('outbox').hidden")
+    assert page.eval("log.querySelector('.you .text')?.textContent") == "First message"
+    page.wait_for(f"{note}?.textContent.includes('Starting the conversation')")
     page.eval(f"void openFolder({json.dumps(other)})")   # the person goes elsewhere while it waits
     page.eval("release()")
     page.wait_for("!view.sending && !view.opening")
@@ -123,6 +124,70 @@ def test_a_first_message_shows_it_is_on_its_way_and_says_when_it_was_not_sent(pa
     page.eval(f"{toast}.querySelector('button').click()")
     page.wait_for("!view.opening && !view.going && input.value === 'First message'")
     assert page.eval("draftKey()") == written
+
+
+@pytest.mark.parametrize("echo_first", [True, False])
+def test_first_message_is_visible_through_opening_and_echoed_only_once(page, tmp_path, echo_first):
+    session.set_trust(tmp_path, True)
+    page.eval(HOLD % "path === '/api/sessions' && body")
+    page.eval("""
+        window.delayed = api;
+        api = async (path, body) => {
+          if (!path.endsWith('/message')) return delayed(path, body);
+          window.firstBody = body;
+          await new Promise(go => window.ack = go);
+          return {result:'started'};
+        };
+        input.value = 'First message'; view.files = [{name:'demo.txt', path:'/tmp/demo.txt'}];
+        const url = document.createElement('canvas').toDataURL();
+        view.images = [{name:'demo.png', data:url.split(',')[1], url}];
+        grow(); void send(); void send();
+        window.bubble = log.querySelector('.you');
+    """)
+    page.wait_for("held.length === 1")
+    assert page.eval("!!bubble && !log.querySelector('.welcome') && $('outbox').hidden")
+    assert page.eval("bubble.querySelector('.text').textContent") == "First message"
+    assert page.eval("bubble.querySelector('.sent-file').textContent") == "demo.txt"
+    assert page.eval("!!bubble.querySelector('.pics img') && !bubble.querySelector('.back')")
+    page.eval("release()")
+    page.wait_for("Boolean(window.ack)")
+    assert page.eval("bubble.isConnected && !log.querySelector('.welcome')")
+    assert page.eval("asked.filter(path => path === '/api/sessions').length") == 1
+    echo = "show({type:'user', n:0, text:firstBody.text, images:1})"
+    if echo_first:
+        page.eval(echo)
+    page.eval("ack()")
+    page.wait_for("!view.sending")
+    assert page.eval("log.querySelectorAll('.you').length") == 1
+    if not echo_first:
+        page.eval(echo)
+    assert page.eval("log.querySelectorAll('.you').length") == 1
+    assert page.eval("!!log.querySelector('.you .back') && !log.querySelector('.starting, .welcome')")
+    assert page.eval("log.querySelectorAll('.you .pics img').length") == 1
+    assert page.eval("view.sent.length") == 1
+
+
+@pytest.mark.parametrize("stage", ["create", "send"])
+def test_failed_first_message_restores_the_welcome_message_and_attachments(page, tmp_path, stage):
+    session.set_trust(tmp_path, True)
+    page.eval(f"window.failAt = {json.dumps('/api/sessions' if stage == 'create' else '/message')}")
+    page.eval("""
+        window.realApi = api; view.overview.ready = true;
+        api = (path, body) => path.endsWith(failAt) ? new Promise((_, fail) => window.fail = fail)
+          : realApi(path, body);
+        input.value = 'Try again'; view.files = [{name:'notes.txt', text:'notes'}];
+        const url = document.createElement('canvas').toDataURL();
+        view.images = [{name:'demo.png', data:url.split(',')[1], url}];
+        grow(); void send();
+    """)
+    page.wait_for("Boolean(window.fail)")
+    assert page.eval("!!view.session") == (stage == "send")
+    assert page.eval("!!log.querySelector('.you') && !log.querySelector('.welcome')")
+    page.eval("fail(Error('Could not start'))")
+    page.wait_for("!view.sending")
+    assert page.eval("!!log.querySelector('.welcome') && !log.querySelector('.you, .starting')")
+    assert page.eval("[input.value, view.files[0].name, view.images[0].name]") == ["Try again", "notes.txt", "demo.png"]
+    assert "Could not start" in page.eval("$('notice').textContent")
 
 
 @pytest.mark.parametrize("prefix", ["!", "!!"])
@@ -178,15 +243,16 @@ def test_a_message_does_not_go_to_the_project_before_when_the_chosen_one_does_no
 def test_current_conversation_tracks_the_stream_even_when_the_overview_is_stale(page):
     page.eval("""
         view.session = 'live';
-        const live = {id: 'live', title: 'Draft release notes', updated: 100, busy: false};
+        const live = {id: 'live', title: 'Draft release notes', asked: 90, updated: 100, busy: false};
         view.overview.no_project.sessions = [{id: 'old', title: 'Older', updated: 100}, live];
         view.overview.pinned = [{...live, pinned: true}];
         view.overview.projects = [{path: '/demo', name: 'Demo', sessions: [
             {id: 'other', title: 'Build', updated: 100, busy: true}
         ]}];
         setState({id: 'live', project: null, busy: false}); drawSessions();
-        setState({...view.state, busy: true});
+        setState({...view.state, busy: true, since: Date.now() / 1000 - 135});
     """)
+    assert page.eval("document.querySelector('#conversation-list .current .meta').textContent") == "2m"
     status = """[Boolean(document.querySelector('#conversation-list .row:first-child.current .dot.working')),
                  Boolean(document.querySelector('#pinned-list .current .dot.working')),
                  document.querySelector('#inbox .running').textContent]"""
@@ -199,6 +265,33 @@ def test_current_conversation_tracks_the_stream_even_when_the_overview_is_stale(
     page.eval("setState({...view.state, elsewhere: true}); view.sectionsFolded.add('conversations'); drawSessions()")
     assert page.eval("!!document.querySelector('#conversations .side-head .dot.working')")
     assert page.eval("document.querySelector('#inbox .running').textContent") == '2'
+
+
+def test_sidebar_times_running_turns_from_the_request_not_tool_updates(page):
+    before, after, idle, boundaries = page.eval("""
+        (() => {
+          const now = Date.now() / 1000;
+          const running = {id: 'running', busy: true, asked: now - 530, updated: now - 4};
+          const finished = {id: 'finished', asked: now - 8000, updated: now - 6800};
+          view.overview.no_project.sessions = [running, finished];
+          seen.finished = now - 8000;
+          const labels = () => {
+            drawSessions();
+            return [...document.querySelectorAll('#conversation-list .row')].map(row =>
+              [row.classList.contains('unread'), row.querySelector('.meta').textContent]);
+          };
+          const before = labels();
+          running.updated = now;
+          markSeen(finished.id, finished.updated);
+          const after = labels();
+          running.busy = false;
+          return [before, after, labels(), [59, 60, 119, 3600, 172799].map(s => when(now - s))];
+        })()
+    """)
+    assert before == [[False, "8m"], [True, "1h"]]
+    assert after == [[False, "8m"], [False, "1h"]]
+    assert idle == [[True, "now"], [False, "1h"]]
+    assert boundaries == ["now", "1m", "1m", "1h", "1d"]
 
 
 def test_sidebar_batches_seen_updates_instead_of_saving_the_whole_list_per_row(page):
